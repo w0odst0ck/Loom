@@ -1,7 +1,7 @@
 {
   "id": "intel",
   "title": "采集情报流",
-  "subtitle": "0 天 · 0 源 · 累计 0 条",
+  "subtitle": "1 天 · 1 源 · 累计 1 条",
   "status": "active",
   "kind": "mixed",
   "updated_at": "2026-11-26",
@@ -13,22 +13,22 @@
       "data": [
         {
           "label": "累计条目",
-          "value": 0,
+          "value": 1,
           "unit": "条"
         },
         {
           "label": "日均",
-          "value": 0,
+          "value": 1,
           "unit": "条"
         },
         {
           "label": "活跃源",
-          "value": 0,
+          "value": 1,
           "unit": "个"
         },
         {
           "label": "覆盖天数",
-          "value": 0,
+          "value": 1,
           "unit": "天"
         }
       ],
@@ -39,7 +39,12 @@
       "title": "每日采集量",
       "kind": "series",
       "data": {
-        "points": [],
+        "points": [
+          {
+            "date": "2026-11-26",
+            "count": 1
+          }
+        ],
         "x": "date",
         "y": "count"
       },
@@ -49,14 +54,24 @@
       "id": "domains",
       "title": "领域分布",
       "kind": "distribution",
-      "data": [],
+      "data": [
+        {
+          "name": "?",
+          "value": 1
+        }
+      ],
       "note": ""
     },
     {
       "id": "sources",
       "title": "源产出",
       "kind": "distribution",
-      "data": [],
+      "data": [
+        {
+          "name": "x_pumrlpum",
+          "value": 1
+        }
+      ],
       "note": ""
     },
     {
@@ -64,13 +79,13 @@
       "title": "最新头条",
       "kind": "table",
       "data": [],
-      "note": "取样日期 "
+      "note": "取样日期 2026-11-26"
     }
   ],
   "meta": {
     "source": "research-collectors",
-    "days_with_data": 0,
+    "days_with_data": 1,
     "note": "T+1 静态导出，构建时读取"
   },
-  "generated_at": "2026-11-26T06:00:00+08:00"
+  "generated_at": "2026-11-29T06:00:00+08:00"
 }

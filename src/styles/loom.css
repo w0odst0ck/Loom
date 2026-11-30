@@ -42,7 +42,7 @@
 	letter-spacing: 0.22em;
 	text-transform: uppercase;
 	color: var(--loom-gold);
-	font-weight: 600;
+	font-weight: 500;
 	margin-bottom: 0.6rem;
 }
 
@@ -70,8 +70,7 @@
 }
 
 .loom-masthead .loom-stamp b {
-	color: var(--loom-gold);
-	font-weight: 600;
+	font-weight: 400;
 }
 
 /* ── 模块卡 ── */
@@ -533,7 +532,7 @@
 
 .loom-tool-card-go {
 	color: var(--loom-gold);
-	font-weight: 600;
+	font-weight: 400;
 }
 
 /* ── 页脚 ── */
@@ -584,4 +583,32 @@
 .loom-asset-date {
 	font-family: var(--font-mono);
 	font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   层级收敛（2026-11-30）
+   ------------------------------------------------------------
+   问题：半粗字重（600）出现 13 次 —— 每处都想强调，等于没有重点。
+   规则（design skill Core Rule 1-2）：
+     · 每屏只有一个 rank-1 焦点
+     · 相邻层级只在一个维度跳一档（不要"又大又粗又变色"）
+     · 300 在深色底上笔画消失，不予使用
+
+   档位划分：
+     700  rank-1  仅页面主标题（h1）
+     600  rank-2  区块标题、卡片标题、表头、按钮
+     400  rank-3  正文、元数据、说明（默认，不写反而更省）
+   ============================================================ */
+
+/* rank-3：正文与说明 —— 显式声明是为了覆盖 Fuwari 主题可能继承的粗体 */
+.loom-empty-title {
+	margin: 0 0 0.4rem;
+	font-weight: var(--fw-semibold);
+}
+
+.loom-empty-note {
+	margin: 0;
+	color: var(--loom-muted);
+	font-size: 0.88rem;
+	line-height: var(--lh-loose);
 }
