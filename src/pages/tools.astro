@@ -1,32 +1,90 @@
 ---
 import { siteConfig } from "../config";
 /**
- * 工具页 —— 替代原「归档」页（博客遗留功能，本站无文章）
+ * 工具页 —— 一个卡片一个工具，网格平铺
  *
  * 加工具：往下面 tools 数组加一条即可。
+ *
+ * 为什么用 kind 区分：
+ *   未来产出多为 Chrome 扩展，扩展不能在站内运行，只能给安装包下载。
+ *   网页工具是「点开就用」，两者体验不同，卡片上要标清楚，
+ *   否则用户点进去看到 zip 会不知道怎么处理。
  */
+import { Icon } from "astro-icon/components";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { url } from "../utils/url-utils";
+
+interface Download {
+	label: string;
+	href: string;
+	note?: string;
+}
 
 interface Tool {
 	name: string;
 	desc: string;
-	href: string;
+	/** web=点开就用 / extension=下载安装 / local=本机服务 */
+	kind: "web" | "extension" | "local";
+	href?: string;
+	downloads?: Download[];
 	tag: string;
 	status: "可用" | "开发中" | "本机";
+	install?: string[];
 }
 
 const tools: Tool[] = [
 	{
+		name: "X Media Grab",
+		desc: "把 X.com 帖子里你喜欢的图片存下来。限速运行、不需要登录账号、不批量抓取——只处理你自己点开看到的帖子。",
+		kind: "extension",
+		tag: "Chrome",
+		status: "可用",
+		downloads: [
+			{
+				label: "扩展 v0.3.0",
+				href: "https://github.com/w0odst0ck/x-media-grab/releases/download/v0.3.0/x-media-grab-0.3.0-chrome.zip",
+				note: "82 KB",
+			},
+		],
+		install: [
+			"下载 zip，解压到一个长期保留的文件夹（别放下载目录，清了就失效）",
+			"打开 <code>chrome://extensions</code>，右上角开启「开发者模式」",
+			"点「加载已解压的扩展程序」，选中刚解压的文件夹",
+		],
+	},
+	{
 		name: "选品工具 · PageHarvest",
-		desc: "上传电商搜索页/详情页 ZIP，自动识别平台并解析商品数据，输出选品清单（CSV / TXT / Excel）。纯浏览器端处理，数据不上传。",
-		href: url("/pageharvest/app.html"),
+		desc: "把 1688 / 震坤行 / 京东的商品页变成 Excel。数据全部在本地处理，不上传服务器。",
+		kind: "extension",
 		tag: "1688 · 京东 · 震坤行",
 		status: "可用",
+		downloads: [
+			{
+				label: "扩展 v2.1",
+				href: "https://github.com/w0odst0ck/PageHarvest/releases/download/v2.1/pageharvest-extension.zip",
+				note: "378 KB",
+			},
+			{
+				label: "Windows 版",
+				href: "https://github.com/w0odst0ck/PageHarvest/releases/download/v2.1/PageHarvest.exe",
+				note: "13 MB",
+			},
+			{
+				label: "网页版（免安装）",
+				href: url("/pageharvest/app.html"),
+				note: "直接打开",
+			},
+		],
+		install: [
+			"扩展：解压 zip → <code>chrome://extensions</code> → 开发者模式 → 加载已解压的扩展程序",
+			"Windows 版：双击 exe 直接运行",
+			"网页版：点「网页版」链接，上传商品页 ZIP 即可",
+		],
 	},
 	{
 		name: "达人采集 · MediaCrawler",
-		desc: "抖音 / B站 达人画像与作品采集，写入本地数仓，用于筛选潜在合作对象。需先在本机启动服务（data/services/start-mediacrawler.sh）。",
+		desc: "抖音 / B站 达人画像与作品采集，写入本地数仓，用于筛选潜在合作对象。",
+		kind: "local",
 		href: "http://localhost:8100",
 		tag: "抖音 · B站",
 		status: "本机",
@@ -39,32 +97,190 @@ const tools: Tool[] = [
 		<header class="loom-masthead">
 			<p class="loom-eyebrow">Tools</p>
 			<h1>工具</h1>
-			<p>能直接用的东西，不只是一个展示页</p>
+			<p>自己写的、能直接用的小工具</p>
+			<div class="loom-stamp">
+				<span><b>{tools.length}</b> 个工具</span>
+			</div>
 		</header>
-
-		{tools.length === 0 && <p class="loom-note">暂无工具</p>}
 
 		<div class="loom-tool-grid">
 			{tools.map((t) => (
-				<a class="loom-tool-card" href={t.href}>
-					<div class="loom-tool-card-head">
+				<article class="loom-tool-card">
+					<div class="loom-tool-head">
 						<h2>{t.name}</h2>
-						<span class:list={[
-							"loom-badge",
-							t.status === "可用"
-								? "loom-badge--active"
-								: t.status === "本机"
-									? "loom-badge--local"
-									: "loom-badge--planning",
-						]}>{t.status}</span>
+						<span class={`loom-badge loom-badge--${t.status === "可用" ? "active" : "local"}`}>
+							{t.status}
+						</span>
 					</div>
-					<p class="loom-tool-card-desc">{t.desc}</p>
-					<div class="loom-tool-card-foot">
-						<span class="loom-tool-card-tag">{t.tag}</span>
-						<span class="loom-tool-card-go">打开 →</span>
-					</div>
-				</a>
+
+					<p class="loom-tool-desc">{t.desc}</p>
+
+					{t.downloads && (
+						<div class="loom-tool-downloads">
+							{t.downloads.map((d) => (
+								<a class="loom-dl" href={d.href} rel="noopener">
+									<Icon name="material-symbols:download-rounded" class="loom-dl-icon" aria-hidden="true" />
+									<span class="loom-dl-label">{d.label}</span>
+									{d.note && <span class="loom-dl-note">{d.note}</span>}
+								</a>
+							))}
+						</div>
+					)}
+
+					{t.href && (
+						<a class="loom-dl" href={t.href} rel={t.href.startsWith("http") ? "noopener" : undefined}>
+							<Icon name="material-symbols:open-in-new-rounded" class="loom-dl-icon" aria-hidden="true" />
+							<span class="loom-dl-label">
+								{t.kind === "local" ? "打开本机界面" : "打开工具"}
+							</span>
+						</a>
+					)}
+
+					{t.install && (
+						<details class="loom-tool-install">
+							<summary>怎么安装</summary>
+							<ol>
+								{t.install.map((step) => (
+									<li set:html={step} />
+								))}
+							</ol>
+						</details>
+					)}
+
+					<footer class="loom-tool-foot">
+						<span class="loom-tool-tag">{t.tag}</span>
+					</footer>
+				</article>
 			))}
 		</div>
 	</div>
 </MainGridLayout>
+
+<style>
+	.loom-tool-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+		gap: var(--sp-4);
+		align-items: start;
+	}
+
+	.loom-tool-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-2);
+		border: 1px solid var(--loom-line);
+		border-radius: var(--r-md);
+		padding: var(--sp-4);
+		background: var(--loom-card);
+		height: 100%;
+	}
+
+	.loom-tool-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--sp-3);
+	}
+
+	.loom-tool-head h2 {
+		margin: 0;
+		font-size: var(--fs-lg);
+		font-weight: var(--fw-semibold);
+		line-height: 1.35;
+	}
+
+	.loom-tool-desc {
+		margin: 0;
+		color: var(--loom-muted);
+		font-size: 0.86rem;
+		line-height: var(--lh-base);
+	}
+
+	.loom-tool-downloads {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--sp-2);
+		margin-top: var(--sp-1);
+	}
+
+	/* 下载/打开按钮：描边强调色，一眼看出可点 */
+	.loom-dl {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-1);
+		padding: var(--sp-1) var(--sp-3);
+		border: 1px solid var(--loom-accent);
+		border-radius: var(--r-sm);
+		color: var(--loom-accent);
+		text-decoration: none;
+		font-size: 0.82rem;
+		transition: background var(--dur-fast) var(--ease-out),
+			color var(--dur-fast) var(--ease-out);
+	}
+
+	.loom-dl:hover {
+		background: var(--loom-accent);
+		color: var(--loom-bg);
+	}
+
+	.loom-dl-icon {
+		width: 15px;
+		height: 15px;
+		flex-shrink: 0;
+	}
+
+	.loom-dl-label {
+		font-weight: var(--fw-semibold);
+	}
+
+	.loom-dl-note {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		opacity: 0.75;
+	}
+
+	.loom-tool-install {
+		margin-top: var(--sp-1);
+		font-size: 0.82rem;
+	}
+
+	.loom-tool-install summary {
+		cursor: pointer;
+		color: var(--loom-muted);
+		padding: var(--sp-1) 0;
+	}
+
+	.loom-tool-install summary:hover {
+		color: var(--loom-accent);
+	}
+
+	.loom-tool-install ol {
+		margin: var(--sp-2) 0 0;
+		padding-left: 1.15rem;
+		color: var(--loom-muted);
+		line-height: var(--lh-loose);
+	}
+
+	.loom-tool-install li {
+		margin-bottom: var(--sp-1);
+	}
+
+	.loom-tool-install code {
+		padding: 0.1rem 0.3rem;
+		border-radius: var(--r-sm);
+		background: var(--loom-line);
+		font-family: var(--font-mono);
+		font-size: 0.85em;
+	}
+
+	.loom-tool-foot {
+		margin-top: auto;
+		padding-top: var(--sp-2);
+		border-top: 1px solid var(--loom-hair);
+	}
+
+	.loom-tool-tag {
+		font-size: 0.72rem;
+		color: var(--loom-muted);
+	}
+</style>

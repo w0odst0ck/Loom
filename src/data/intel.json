@@ -1,10 +1,10 @@
 {
   "id": "intel",
   "title": "采集情报流",
-  "subtitle": "1 天 · 1 源 · 累计 1 条",
+  "subtitle": "2 天 · 2 源 · 累计 11 条",
   "status": "active",
   "kind": "mixed",
-  "updated_at": "2026-11-26",
+  "updated_at": "2026-12-07",
   "sections": [
     {
       "id": "kpi",
@@ -13,22 +13,22 @@
       "data": [
         {
           "label": "累计条目",
-          "value": 1,
+          "value": 11,
           "unit": "条"
         },
         {
           "label": "日均",
-          "value": 1,
+          "value": 5,
           "unit": "条"
         },
         {
           "label": "活跃源",
-          "value": 1,
+          "value": 2,
           "unit": "个"
         },
         {
           "label": "覆盖天数",
-          "value": 1,
+          "value": 2,
           "unit": "天"
         }
       ],
@@ -43,6 +43,10 @@
           {
             "date": "2026-11-26",
             "count": 1
+          },
+          {
+            "date": "2026-12-07",
+            "count": 10
           }
         ],
         "x": "date",
@@ -56,6 +60,10 @@
       "kind": "distribution",
       "data": [
         {
+          "name": "resource",
+          "value": 10
+        },
+        {
           "name": "?",
           "value": 1
         }
@@ -68,6 +76,10 @@
       "kind": "distribution",
       "data": [
         {
+          "name": "fitgirl",
+          "value": 10
+        },
+        {
           "name": "x_pumrlpum",
           "value": 1
         }
@@ -78,14 +90,33 @@
       "id": "latest",
       "title": "最新头条",
       "kind": "table",
-      "data": [],
-      "note": "取样日期 2026-11-26"
+      "data": [
+        {
+          "title": "Upcoming Repacks",
+          "url": "https://fitgirl-repacks.site/upcoming-repacks-10/",
+          "source": "fitgirl",
+          "domain": "resource"
+        },
+        {
+          "title": "The Outer Worlds 2 Repack Updated",
+          "url": "https://fitgirl-repacks.site/the-outer-worlds-2-repack-updated-2/",
+          "source": "fitgirl",
+          "domain": "resource"
+        },
+        {
+          "title": "The Outer Worlds 2 – v2.1.0.0 + 7 DLCs/Bonuses",
+          "url": "https://fitgirl-repacks.site/the-outer-worlds-2/",
+          "source": "fitgirl",
+          "domain": "resource"
+        }
+      ],
+      "note": "取样日期 2026-12-07"
     }
   ],
   "meta": {
     "source": "research-collectors",
-    "days_with_data": 1,
+    "days_with_data": 2,
     "note": "T+1 静态导出，构建时读取"
   },
-  "generated_at": "2026-11-29T06:00:00+08:00"
+  "generated_at": "2026-12-08T06:00:00+08:00"
 }
