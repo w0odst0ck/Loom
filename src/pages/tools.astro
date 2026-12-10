@@ -1,5 +1,4 @@
 ---
-import { siteConfig } from "../config";
 /**
  * 工具页 —— 一个卡片一个工具，网格平铺
  *
@@ -11,10 +10,10 @@ import { siteConfig } from "../config";
  *   否则用户点进去看到 zip 会不知道怎么处理。
  */
 import { Icon } from "astro-icon/components";
+import { siteConfig } from "../config";
 import { tools } from "../data/tools";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { url } from "../utils/url-utils";
-
 ---
 
 <MainGridLayout title="工具" description="Loom 工具集">
