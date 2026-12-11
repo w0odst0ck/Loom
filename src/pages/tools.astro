@@ -29,9 +29,9 @@ import { url } from "../utils/url-utils";
 
 		<div class="loom-tool-grid">
 			{tools.map((t) => (
-				<article class="loom-tool-card">
+				<article class="loom-card loom-card--solid loom-tool-card">
 					<div class="loom-tool-head">
-						<h2>{t.name}</h2>
+						<h2 class="loom-card__title">{t.name}</h2>
 						<span class={`loom-badge loom-badge--${t.status === "可用" ? "active" : "local"}`}>
 							{t.status}
 						</span>
@@ -86,14 +86,9 @@ import { url } from "../utils/url-utils";
 		align-items: start;
 	}
 
+	/* 外观由 cards.css 的 --solid 预设提供（工具卡内容密集，
+	   毛玻璃叠字会降低可读性，用实心底） */
 	.loom-tool-card {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-2);
-		border: 1px solid var(--loom-line);
-		border-radius: var(--r-md);
-		padding: var(--sp-4);
-		background: var(--loom-card);
 		height: 100%;
 	}
 
@@ -105,10 +100,7 @@ import { url } from "../utils/url-utils";
 	}
 
 	.loom-tool-head h2 {
-		margin: 0;
-		font-size: var(--fs-lg);
-		font-weight: var(--fw-semibold);
-		line-height: 1.35;
+		--card-title-size: var(--fs-lg);
 	}
 
 	.loom-tool-desc {

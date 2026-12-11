@@ -76,15 +76,15 @@ const recent = [...docs]
 
 		<div class="loom-lib-grid">
 			{libs.map((l) => (
-				<a class="loom-lib-card" href={url(`/library/${l.id}/`)}>
+				<a class="loom-card loom-card--glass loom-lib-card" href={url(`/library/${l.id}/`)}>
 					<div class="loom-lib-head">
 						<Icon name={l.icon} class="loom-lib-icon" aria-hidden="true" />
 						<span class="loom-lib-count">{l.count}</span>
 					</div>
-					<h2 class="loom-lib-title">{l.label}</h2>
-					{l.desc && <p class="loom-lib-desc">{l.desc}</p>}
+					<h2 class="loom-card__title loom-lib-title">{l.label}</h2>
+					{l.desc && <p class="loom-card__meta loom-lib-desc">{l.desc}</p>}
 					{l.newest && (
-						<span class="loom-lib-date">
+						<span class="loom-card__meta loom-lib-date">
 							更新 {l.newest.toISOString().slice(0, 10)}
 						</span>
 					)}
@@ -101,24 +101,9 @@ const recent = [...docs]
 		gap: var(--sp-4);
 	}
 
+	/* 外观由 cards.css 提供，这里只定内容排布与最小高度 */
 	.loom-lib-card {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-2);
-		padding: var(--sp-4);
-		border: 1px solid var(--loom-line);
-		border-radius: var(--r-md);
-		background: var(--loom-card);
-		text-decoration: none;
-		color: inherit;
 		min-height: 168px;
-		transition: border-color var(--dur-fast) var(--ease-out),
-			transform var(--dur-fast) var(--ease-out);
-	}
-
-	.loom-lib-card:hover {
-		border-color: var(--loom-accent);
-		transform: translateY(-2px);
 	}
 
 	.loom-lib-head {
@@ -144,16 +129,12 @@ const recent = [...docs]
 	}
 
 	.loom-lib-title {
-		margin: 0;
-		font-size: var(--fs-lg);
-		font-weight: var(--fw-semibold);
-		line-height: 1.35;
+		--card-title-size: var(--fs-lg);
 	}
 
 	.loom-lib-desc {
-		margin: 0;
-		font-size: 0.82rem;
-		color: var(--loom-muted);
+		--card-meta-size: 0.82rem;
+		font-family: var(--font-body);
 		line-height: var(--lh-base);
 	}
 

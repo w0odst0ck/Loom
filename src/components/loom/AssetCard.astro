@@ -18,7 +18,7 @@ const href = url(`/resources/${asset.id}/`);
 const thumbs = (asset.previews ?? []).slice(0, 4);
 ---
 
-<a class={`loom-asset-card loom-asset-card--${asset.status}`} href={href}>
+<a class={`loom-card loom-card--solid loom-asset-card loom-asset-card--${asset.status}`} href={href}>
 	{thumbs.length > 0 && (
 		<div class="loom-asset-thumbs" aria-hidden="true">
 			{thumbs.map((p) => (
@@ -29,7 +29,7 @@ const thumbs = (asset.previews ?? []).slice(0, 4);
 
 	<div class="loom-asset-body">
 		<div class="loom-asset-head">
-			<h3>{asset.title}</h3>
+			<h3 class="loom-card__title">{asset.title}</h3>
 			<span class={`loom-badge loom-badge--${asset.status === "available" ? "active" : "planning"}`}>
 				{STATUS_LABEL[asset.status]}
 			</span>

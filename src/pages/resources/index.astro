@@ -93,22 +93,15 @@ const hasAsset = assets.length > 0;
 		gap: 1.25rem;
 	}
 
+	/* 外观由 cards.css 的 --solid 预设提供；缩略图要贴边，故去掉内边距 */
 	.loom-asset-card {
-		display: flex;
-		flex-direction: column;
-		height: 100%;
-		border: 1px solid var(--loom-line);
-		border-radius: var(--r-md);
 		overflow: hidden;
-		background: var(--loom-card);
-		text-decoration: none;
-		color: inherit;
-		transition: border-color 0.18s, transform 0.18s;
+		--card-pad: 0;
 	}
 
-	.loom-asset-card:hover {
-		border-color: var(--loom-accent);
-		transform: translateY(-2px);
+	/* 卡内文字区自己留白（缩略图不需要 padding） */
+	.loom-asset-card .loom-asset-body {
+		padding: var(--sp-4);
 	}
 
 	.loom-asset-card--planned,

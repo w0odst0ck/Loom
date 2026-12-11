@@ -44,10 +44,10 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 
 		{/* 四入口 —— 首页第一屏就要能分出「去哪」 */}
 		<nav class="loom-gate" aria-label="主入口">
-			<a class="loom-gate-card" href={url("/dashboards/")}>
+			<a class="loom-card loom-card--glass loom-gate-card" href={url("/dashboards/")}>
 				<Icon name="material-symbols:space-dashboard-rounded" class="loom-gate-icon" aria-hidden="true" />
-				<span class="loom-gate-title">看板</span>
-				<span class="loom-gate-desc">
+				<span class="loom-card__title loom-gate-title">看板</span>
+				<span class="loom-card__meta loom-gate-desc">
 					{assets.length > 0
 						? `${assets.length} 份资源 · ${kinds.gallery} 图集 / ${kinds.dataset} 数据集`
 						: "采集了什么、有多少"}
@@ -55,17 +55,17 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 
-			<a class="loom-gate-card" href={url("/resources/")}>
+			<a class="loom-card loom-card--glass loom-gate-card" href={url("/resources/")}>
 				<Icon name="material-symbols:dataset-rounded" class="loom-gate-icon" aria-hidden="true" />
-				<span class="loom-gate-title">资源</span>
-				<span class="loom-gate-desc">数据集与图集 · 站内预览 · 评论索取</span>
+				<span class="loom-card__title loom-gate-title">资源</span>
+				<span class="loom-card__meta loom-gate-desc">数据集与图集 · 站内预览 · 评论索取</span>
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 
-			<a class="loom-gate-card" href={url("/library/")}>
+			<a class="loom-card loom-card--glass loom-gate-card" href={url("/library/")}>
 				<Icon name="material-symbols:menu-book-rounded" class="loom-gate-icon" aria-hidden="true" />
-				<span class="loom-gate-title">知识库</span>
-				<span class="loom-gate-desc">
+				<span class="loom-card__title loom-gate-title">知识库</span>
+				<span class="loom-card__meta loom-gate-desc">
 					{libraryDocs.length > 0
 						? `${libraryDocs.length} 篇笔记 · ${libraryLibs} 个领域`
 						: "技术笔记与实战总结"}
@@ -73,10 +73,10 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 
-			<a class="loom-gate-card" href={url("/tools/")}>
+			<a class="loom-card loom-card--glass loom-gate-card" href={url("/tools/")}>
 				<Icon name="material-symbols:construction-rounded" class="loom-gate-icon" aria-hidden="true" />
-				<span class="loom-gate-title">工具</span>
-				<span class="loom-gate-desc">{TOOLS.length} 个可直接用的小工具</span>
+				<span class="loom-card__title loom-gate-title">工具</span>
+				<span class="loom-card__meta loom-gate-desc">{TOOLS.length} 个可直接用的小工具</span>
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 		</nav>
@@ -128,23 +128,14 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 		margin: 1.75rem 0 2rem;
 	}
 
+	/* 外观由 cards.css 的 --glass 预设提供，这里只放定位与内部排布 */
 	.loom-gate-card {
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: 0.35rem;
-		padding: 1.35rem 1.35rem 1.5rem;
-		border: 1px solid var(--loom-line);
-		border-radius: var(--r-md);
-		background: var(--loom-card);
-		text-decoration: none;
-		color: inherit;
-		transition: border-color 0.18s, transform 0.18s;
-	}
-
-	.loom-gate-card:hover {
-		border-color: var(--loom-accent);
-		transform: translateY(-2px);
+		--card-pad: 1.35rem 1.35rem 1.5rem;
+		min-height: 128px;
 	}
 
 	/* SVG 图标不响应 font-size，必须显式宽高（astro-icon 渲染成 <svg>） */
@@ -156,13 +147,11 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 	}
 
 	.loom-gate-title {
-		font-size: 1.15rem;
-		font-weight: var(--fw-semibold);
+		--card-title-size: 1.15rem;
 	}
 
 	.loom-gate-desc {
-		font-size: 0.83rem;
-		color: var(--loom-muted);
+		--card-meta-size: 0.83rem;
 		line-height: 1.6;
 	}
 
