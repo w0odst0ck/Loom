@@ -68,12 +68,4 @@ export const tools: Tool[] = [
 		repo: "w0odst0ck/PageHarvest",
 		version: "v2.1",
 	},
-	{
-		name: "达人采集 · MediaCrawler",
-		desc: "抖音 / B站 达人画像与作品采集，写入本地数仓，用于筛选潜在合作对象。",
-		kind: "local",
-		href: "http://localhost:8100",
-		tag: "抖音 · B站",
-		status: "本机",
-	},
 ];

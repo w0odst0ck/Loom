@@ -54,9 +54,7 @@ import { url } from "../utils/url-utils";
 					{t.href && (
 						<a class="loom-dl" href={t.href} rel={t.href.startsWith("http") ? "noopener" : undefined}>
 							<Icon name="material-symbols:open-in-new-rounded" class="loom-dl-icon" aria-hidden="true" />
-							<span class="loom-dl-label">
-								{t.kind === "local" ? "打开本机界面" : "打开工具"}
-							</span>
+							<span class="loom-dl-label">打开工具</span>
 						</a>
 					)}
 
