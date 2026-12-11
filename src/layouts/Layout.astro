@@ -22,6 +22,8 @@ import { pathsEqual, url } from "../utils/url-utils";
 import "katex/dist/katex.css";
 // Design tokens：必须先于 loom.css 引入（变量是后者的依赖）
 import "../styles/tokens.css";
+// 卡片预设系统：基类 + 毛玻璃/实底/描边/幽灵 四套变体
+import "../styles/cards.css";
 // Loom 面板样式：作为全局样式在布局层引入
 // （页面级 import 会在 Swup 切换 <main> 后丢失，返回首页时可能未重新注入）
 import "../styles/loom.css";

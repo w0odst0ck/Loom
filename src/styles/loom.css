@@ -19,6 +19,34 @@
 	/* 选中态文字色：深色模式下强调色是浅金，需要深字压在金底上 */
 	--loom-bg: #fff;
 	padding-bottom: 3rem;
+
+	/* 卡片缺省底色（--loom-card 之前一直未定义，导致卡片背景透明） */
+	--loom-card: color-mix(in oklch, currentColor 3%, transparent);
+
+	/* 氛围层：毛玻璃需要背后有东西可模糊，纯色底上 backdrop-filter 看不出效果。
+	   这里用两颗极淡的径向光斑，不干扰阅读但给玻璃提供了纹理。
+	   放在 ::before 上，不占布局、不拦截点击。 */
+	position: relative;
+	isolation: isolate;
+}
+
+.loom-board::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image:
+		radial-gradient(
+			60rem 32rem at 12% -8%,
+			color-mix(in oklch, var(--loom-gold) 7%, transparent),
+			transparent 70%
+		),
+		radial-gradient(
+			48rem 28rem at 92% 8%,
+			color-mix(in oklch, var(--loom-jade) 6%, transparent),
+			transparent 72%
+		);
 }
 
 /* 深色模式：浅底上的中性灰改为白系 */

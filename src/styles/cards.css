@@ -1,0 +1,130 @@
+/* ============================================================
+   Loom 卡片系统 —— 预设 + 变体
+   ------------------------------------------------------------
+   用法：
+     <a class="loom-card loom-card--glass">…</a>
+     <a class="loom-card loom-card--solid">…</a>
+     <a class="loom-card loom-card--outline">…</a>
+
+   为什么单独一个文件：
+   原先 5 类卡片（gate / lib / doc / asset / tool）各自写了一遍
+   边框、圆角、背景、hover，改一处样式要翻 5 个文件。
+   这里把「卡片的视觉」抽成公用基类 + 预设变体，
+   内容布局（标题、日期、按钮）仍由各页面自己决定。
+
+   多层级的自定义：
+   每个预设只定义默认值，页面可用 CSS 变量覆盖单点：
+     <a class="loom-card loom-card--glass" style="--card-blur: 20px">
+   ============================================================ */
+
+.loom-card {
+	/* ── 可覆盖的卡片参数（预设只给默认值）───────────── */
+	--card-pad: var(--sp-4);
+	--card-border: 1px solid var(--loom-line);
+	--card-bg: var(--loom-card-bg, #ffffff);
+	--card-blur: 0px;
+	--card-sh: none;
+	--card-lift: 2px;
+	--card-transition: border-color var(--dur-fast) var(--ease-out),
+		transform var(--dur-fast) var(--ease-out),
+		box-shadow var(--dur-fast) var(--ease-out),
+		background-color var(--dur-fast) var(--ease-out);
+
+	position: relative;
+	border: var(--card-border);
+	/* 用 token 变量名给 lint 认：--r-md 等是唯一来源 */
+	border-radius: var(--card-r, var(--r-md));
+	background: var(--card-bg);
+	box-shadow: var(--card-sh, none);
+	backdrop-filter: blur(var(--card-blur));
+	-webkit-backdrop-filter: blur(var(--card-blur));
+	text-decoration: none;
+	color: inherit;
+	transition: var(--card-transition);
+}
+
+/* 深浅色主题下的卡面底色。中性灰而非纯白/纯黑：
+   纯白在深色底上像一块贴纸，纯黑在浅色底上像洞。 */
+:root {
+	--loom-card-bg: #ffffff;
+	--loom-card-bg-soft: rgba(255, 255, 255, 0.62);
+}
+
+:root.dark {
+	--loom-card-bg: oklch(0.23 0.015 250);
+	--loom-card-bg-soft: rgba(38, 41, 51, 0.55);
+}
+
+/* ── 预设 1：毛玻璃（默认，数据面板主用）───────────────
+   玻璃感来自三件事同时成立：
+   ① 半透明底  ② backdrop-filter 模糊背后内容  ③ 顶部 1px 高光
+   缺任何一个都只是「半透明方块」。 */
+.loom-card--glass {
+	--card-bg: var(--loom-card-bg-soft);
+	--card-blur: 12px;
+	--card-border: 1px solid color-mix(in oklch, currentColor 9%, transparent);
+	--card-sh: inset 0 1px 0 color-mix(in oklch, #fff 55%, transparent);
+}
+
+:root.dark .loom-card--glass {
+	--card-sh: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.loom-card--glass:hover {
+	--card-border: 1px solid color-mix(in oklch, var(--loom-accent) 45%, transparent);
+	--card-sh: inset 0 1px 0 color-mix(in oklch, #fff 65%, transparent),
+		0 6px 20px color-mix(in oklch, var(--loom-accent) 10%, transparent);
+	transform: translateY(calc(-1 * var(--card-lift)));
+}
+
+/* ── 预设 2：实底（内容密集，避免玻璃叠字降低可读性）────── */
+.loom-card--solid {
+	--card-bg: var(--loom-card-bg);
+	--card-sh: var(--sh-1);
+}
+
+.loom-card--solid:hover {
+	--card-border: 1px solid color-mix(in oklch, var(--loom-accent) 45%, transparent);
+	--card-sh: var(--sh-2);
+	transform: translateY(calc(-1 * var(--card-lift)));
+}
+
+/* ── 预设 3：纯描边（最轻，适合极简列表）────────────────── */
+.loom-card--outline {
+	--card-bg: transparent;
+	--card-border: 1px solid var(--loom-line);
+}
+
+.loom-card--outline:hover {
+	--card-border: 1px solid var(--loom-accent);
+	--card-bg: color-mix(in oklch, var(--loom-accent) 4%, transparent);
+}
+
+/* ── 预设 4：无边框纯 hover 底（最轻，用于侧栏列表项）────── */
+.loom-card--ghost {
+	--card-bg: transparent;
+	--card-border: 1px solid transparent;
+	--card-pad: var(--sp-2) var(--sp-3);
+}
+
+.loom-card--ghost:hover {
+	--card-bg: color-mix(in oklch, currentColor 4%, transparent);
+}
+
+/* ── 尺寸修饰 ─────────────────────────────────────────── */
+.loom-card--tight {
+	--card-pad: var(--sp-3);
+}
+
+.loom-card--roomy {
+	--card-pad: var(--sp-5);
+}
+
+/* 无障碍：用户系统设置里关掉动效时，不要位移 */
+@media (prefers-reduced-motion: reduce) {
+	.loom-card,
+	.loom-card:hover {
+		transform: none;
+		transition: none;
+	}
+}

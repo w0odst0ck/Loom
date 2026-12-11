@@ -46,7 +46,7 @@ const label = domainMeta(domain ?? "").label;
 
 		<div class="loom-doc-grid">
 			{docs.map((d) => (
-				<a class="loom-doc-card" href={url(`/library/${domain}/${d.slug}/`)}>
+				<a class="loom-card loom-card--glass loom-doc-card" href={url(`/library/${domain}/${d.slug}/`)}>
 					<h2>{d.title}</h2>
 					{d.updated && (
 						<span class="loom-doc-date">{d.updated.toISOString().slice(0, 10)}</span>
@@ -81,24 +81,12 @@ const label = domainMeta(domain ?? "").label;
 		gap: var(--sp-4);
 	}
 
-	/* 极简卡：只有标题和日期，靠 hover 变色提示可点 */
+	/* 外观交给 cards.css 的 --glass 预设，这里只管内容排布 */
 	.loom-doc-card {
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-1);
-		padding: var(--sp-3) var(--sp-4);
-		border: 1px solid var(--loom-line);
-		border-radius: var(--r-md);
-		background: var(--loom-card);
-		text-decoration: none;
-		color: inherit;
-		transition: border-color var(--dur-fast) var(--ease-out),
-			transform var(--dur-fast) var(--ease-out);
-	}
-
-	.loom-doc-card:hover {
-		border-color: var(--loom-accent);
-		transform: translateY(-2px);
+		--card-pad: var(--sp-3) var(--sp-4);
 	}
 
 	.loom-doc-card h2 {

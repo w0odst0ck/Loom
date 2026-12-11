@@ -5,6 +5,7 @@
 		"declaration-property-value-allowed-list": {
 			"border-radius": [
 				"/^var\\(--r-/",
+				"/^var\\(--card-r/",
 				"/^0$/",
 				"/^50%$/",
 				"/^inherit$/",
@@ -23,6 +24,7 @@
 			],
 			"box-shadow": [
 				"/^var\\(--sh-/",
+				"/^var\\(--card-sh/",
 				"/^none$/",
 				"/^inherit$/"
 			]
