@@ -25,12 +25,28 @@
 	--card-blur: 0px;
 	--card-sh: none;
 	--card-lift: 2px;
+
+	/* ── 卡内文字尺度 ──────────────────────────────────
+	   卡片尺寸变了，字也得跟着变。原先标题 15.2px、日期 16px，
+	   副信息比主标题还大 —— 层级倒挂。
+	   这里给每条文字一个参数，页面只覆盖需要变的那个。 */
+	--card-title-size: var(--fs-base);
+	--card-title-weight: var(--fw-semibold);
+	--card-title-lh: 1.4;
+	--card-text-size: var(--fs-sm);
+	--card-meta-size: var(--fs-xs);
+	--card-meta-weight: var(--fw-regular);
+	--card-gap: var(--sp-1);
 	--card-transition: border-color var(--dur-fast) var(--ease-out),
 		transform var(--dur-fast) var(--ease-out),
 		box-shadow var(--dur-fast) var(--ease-out),
 		background-color var(--dur-fast) var(--ease-out);
 
 	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--card-gap);
+	padding: var(--card-pad);
 	border: var(--card-border);
 	/* 用 token 变量名给 lint 认：--r-md 等是唯一来源 */
 	border-radius: var(--card-r, var(--r-md));
@@ -111,13 +127,19 @@
 	--card-bg: color-mix(in oklch, currentColor 4%, transparent);
 }
 
-/* ── 尺寸修饰 ─────────────────────────────────────────── */
+/* ── 尺寸修饰：内边距与字号一起调，避免卡大字小 ──────── */
 .loom-card--tight {
 	--card-pad: var(--sp-3);
+	--card-title-size: var(--fs-sm);
+	--card-meta-size: 11px;
+	--card-gap: 2px;
 }
 
 .loom-card--roomy {
 	--card-pad: var(--sp-5);
+	--card-title-size: var(--fs-lg);
+	--card-meta-size: var(--fs-sm);
+	--card-gap: var(--sp-2);
 }
 
 /* 无障碍：用户系统设置里关掉动效时，不要位移 */
@@ -128,3 +150,40 @@
 		transition: none;
 	}
 }
+/* ============================================================
+   卡内文字层级 —— 跟在 .loom-card 内部自动生效
+   ------------------------------------------------------------
+   约定：
+     .loom-card__title  卡片主标题
+     .loom-card__meta   元信息（日期、计数、标签）
+
+   为什么要模块管文字：卡片尺寸和文字尺度必须同步。
+   原先是卡片改了内边距、文字字号还停在页面级旧值
+   （实测标题 15.2px、日期 16px —— 副信息比主标题大）。
+   ============================================================ */
+
+.loom-card__title,
+.loom-card :is(h1, h2, h3, h4) {
+	margin: 0;
+	font-size: var(--card-title-size);
+	font-weight: var(--card-title-weight);
+	line-height: var(--card-title-lh);
+	/* 长标题不撑破卡片，最多两行 */
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+}
+
+.loom-card__meta,
+.loom-card :is(time, .loom-card__date) {
+	font-size: var(--card-meta-size);
+	font-weight: var(--card-meta-weight);
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--loom-muted);
+	letter-spacing: var(--ls-tight);
+}
+

@@ -47,9 +47,9 @@ const label = domainMeta(domain ?? "").label;
 		<div class="loom-doc-grid">
 			{docs.map((d) => (
 				<a class="loom-card loom-card--glass loom-doc-card" href={url(`/library/${domain}/${d.slug}/`)}>
-					<h2>{d.title}</h2>
+					<h2 class="loom-card__title">{d.title}</h2>
 					{d.updated && (
-						<span class="loom-doc-date">{d.updated.toISOString().slice(0, 10)}</span>
+						<span class="loom-card__meta">{d.updated.toISOString().slice(0, 10)}</span>
 					)}
 				</a>
 			))}
@@ -81,23 +81,8 @@ const label = domainMeta(domain ?? "").label;
 		gap: var(--sp-4);
 	}
 
-	/* 外观交给 cards.css 的 --glass 预设，这里只管内容排布 */
+	/* 外观与文字尺度都由 cards.css 决定，这里只声明卡片变体 */
 	.loom-doc-card {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-1);
 		--card-pad: var(--sp-3) var(--sp-4);
-	}
-
-	.loom-doc-card h2 {
-		margin: 0;
-		font-size: 0.95rem;
-		font-weight: var(--fw-semibold);
-		line-height: 1.45;
-	}
-
-	.loom-doc-date {
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
 	}
 </style>
