@@ -67,7 +67,7 @@ const label = domainMeta(domain ?? "").label;
 
 		<div class="loom-doc-grid">
 			{docs.map((d) => (
-				<a class="loom-doc-card" href={url(`/library/${d.id}/`)}>
+				<a class="loom-doc-card" href={url(`/library/${domain}/${d.slug}/`)}>
 					<h2>{d.title}</h2>
 					{d.excerpt && <p class="loom-doc-excerpt">{d.excerpt}</p>}
 					{d.tags.length > 0 && (
