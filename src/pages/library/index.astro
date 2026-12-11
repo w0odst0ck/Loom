@@ -34,19 +34,45 @@ const libs = domainIds.map((id) => {
 });
 
 const total = docs.length;
+
+// 跨领域最近更新 —— 博客读者习惯先看「最近写了什么」
+const recent = [...docs]
+	.filter((d) => d.updated)
+	.sort((a, b) => b.updated.valueOf() - a.updated.valueOf())
+	.slice(0, 5)
+	.map((d) => ({ ...d, domainLabel: domainMeta(d.domain).label }));
 ---
 
-<MainGridLayout title="知识库" description="技术笔记与实战总结">
+<MainGridLayout title="知识库" description="技术、项目与踩过的坑 · 持续更新">
 	<div class="loom-board">
 		<header class="loom-masthead">
 			<p class="loom-eyebrow">Library</p>
 			<h1>知识库</h1>
-			<p>技术笔记、实战总结与踩坑记录 · 按领域分库</p>
+			<p>技术、项目与踩过的坑 · 按主题分册，持续更新</p>
 			<div class="loom-stamp">
 				<span><b>{total}</b> 篇文档</span>
 				<span><b>{libs.length}</b> 个库</span>
 			</div>
 		</header>
+
+		{recent.length > 0 && (
+			<section class="loom-recent">
+				<h2 class="loom-recent-title">最近更新</h2>
+				<ul class="loom-recent-list">
+					{recent.map((r) => (
+						<li>
+							<a class="loom-recent-item" href={url(`/library/${r.id}/`)}>
+								<span class="loom-recent-date">
+									{r.updated ? r.updated.toISOString().slice(0, 10) : "—"}
+								</span>
+								<span class="loom-recent-name">{r.title}</span>
+								<span class="loom-recent-domain">{r.domainLabel}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)}
 
 		<div class="loom-lib-grid">
 			{libs.map((l) => (

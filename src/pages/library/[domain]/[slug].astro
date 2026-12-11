@@ -222,12 +222,28 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 		background: var(--loom-line);
 	}
 
+	.loom-markdown :global(pre) {
+		/* expressive-code 的 pre 内容可能超宽，必须能横向滚，
+		   否则会把整页撑出横向滚动条（实测 preOverflow: true） */
+		overflow-x: auto;
+		max-width: 100%;
+	}
+
 	.loom-markdown :global(pre code) {
 		background: none;
 		padding: 0;
 	}
 
+	/* 图片与表格同样不能超容器 */
+	.loom-markdown :global(img) {
+		max-width: 100%;
+		height: auto;
+	}
+
 	.loom-markdown :global(table) {
+		/* 宽表横向滚动不撑破页面；width:100% 让窄表铺满 */
+		display: block;
+		overflow-x: auto;
 		width: 100%;
 		border-collapse: collapse;
 		margin: var(--sp-3) 0;

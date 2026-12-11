@@ -612,3 +612,90 @@
 	font-size: 0.88rem;
 	line-height: var(--lh-loose);
 }
+
+/* 标签筛选 chip —— 资源页与博客页共用，放全局避免两处各写一遍 */
+.loom-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-2);
+	margin: 0 0 var(--sp-4);
+}
+
+.loom-filter-chip {
+	padding: 0.3rem 0.75rem;
+	border-radius: var(--r-pill);
+	border: 1px solid var(--loom-line);
+	background: transparent;
+	color: var(--loom-muted);
+	font-size: 0.82rem;
+	cursor: pointer;
+	transition: color var(--dur-fast) var(--ease-out),
+		border-color var(--dur-fast) var(--ease-out),
+		background var(--dur-fast) var(--ease-out);
+}
+
+.loom-filter-chip:hover {
+	color: var(--loom-fg);
+	border-color: var(--loom-accent);
+}
+
+.loom-filter-chip.is-active {
+	color: var(--loom-bg);
+	background: var(--loom-accent);
+	border-color: var(--loom-accent);
+}
+
+/* 知识库「最近更新」时间线 —— 跨领域最新几篇，按日期倒序 */
+.loom-recent {
+	margin-bottom: var(--sp-6);
+}
+
+.loom-recent-title {
+	margin: 0 0 var(--sp-2);
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-semibold);
+	color: var(--loom-muted);
+	letter-spacing: var(--ls-wide);
+	text-transform: uppercase;
+}
+
+.loom-recent-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid var(--loom-line);
+}
+
+.loom-recent-item {
+	display: flex;
+	align-items: baseline;
+	gap: var(--sp-3);
+	padding: var(--sp-2) 0;
+	border-bottom: 1px solid var(--loom-line);
+	text-decoration: none;
+	color: inherit;
+	font-size: 0.88rem;
+}
+
+.loom-recent-item:hover .loom-recent-name {
+	color: var(--loom-accent);
+}
+
+.loom-recent-date {
+	flex-shrink: 0;
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	font-size: 0.72rem;
+	color: var(--loom-muted);
+}
+
+.loom-recent-name {
+	line-height: var(--lh-base);
+}
+
+.loom-recent-domain {
+	margin-left: auto;
+	flex-shrink: 0;
+	font-size: 0.72rem;
+	color: var(--loom-muted);
+}

@@ -87,36 +87,7 @@ const hasAsset = assets.length > 0;
 </script>
 
 <style>
-	.loom-filter {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin: 0 0 1.5rem;
-	}
-
-	.loom-filter-chip {
-		padding: 0.3rem 0.75rem;
-		border-radius: var(--r-pill);
-		border: 1px solid var(--loom-line);
-		background: transparent;
-		color: var(--loom-muted);
-		font-size: 0.82rem;
-		cursor: pointer;
-		transition: color 0.15s, border-color 0.15s, background 0.15s;
-	}
-
-	.loom-filter-chip:hover {
-		color: var(--loom-fg);
-		border-color: var(--loom-accent);
-	}
-
-	.loom-filter-chip.is-active {
-		color: var(--loom-bg);
-		background: var(--loom-accent);
-		border-color: var(--loom-accent);
-	}
-
-	.loom-asset-grid {
+.loom-asset-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
 		gap: 1.25rem;
