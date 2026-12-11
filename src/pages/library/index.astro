@@ -1,0 +1,141 @@
+---
+import { getCollection } from "astro:content";
+/**
+ * 知识库首页 —— /library/
+ *
+ * 结构：每个领域是一个「库」（带图标、篇数、最近更新），点进去是该领域的卡片墙。
+ * 首页只露领域卡，不把所有文档铺开 —— 52 篇平铺太长，也看不出知识结构。
+ */
+import { Icon } from "astro-icon/components";
+import { domainMeta, sortDomains } from "../../data/library-domains";
+import MainGridLayout from "../../layouts/MainGridLayout.astro";
+import { url } from "../../utils/url-utils";
+
+const all = await getCollection("library");
+
+const docs = all.map((d) => ({
+	id: d.id,
+	domain: d.data.domain,
+	title: d.data.title ?? d.id.split("/").pop()?.replace(/^\d+-/, "") ?? d.id,
+	updated: d.data.updated ?? d.data.created,
+}));
+
+// 领域来自实际数据，不是硬编码列表 —— 加新目录自动出现在首页
+const domainIds = sortDomains([...new Set(docs.map((d) => d.domain))]);
+
+const libs = domainIds.map((id) => {
+	const m = domainMeta(id);
+	const items = docs.filter((d) => d.domain === id);
+	const newest = items
+		.map((i) => i.updated)
+		.filter(Boolean)
+		.sort((a, b) => b.valueOf() - a.valueOf())[0];
+	return { ...m, count: items.length, newest };
+});
+
+const total = docs.length;
+---
+
+<MainGridLayout title="知识库" description="技术笔记与实战总结">
+	<div class="loom-board">
+		<header class="loom-masthead">
+			<p class="loom-eyebrow">Library</p>
+			<h1>知识库</h1>
+			<p>技术笔记、实战总结与踩坑记录 · 按领域分库</p>
+			<div class="loom-stamp">
+				<span><b>{total}</b> 篇文档</span>
+				<span><b>{libs.length}</b> 个库</span>
+			</div>
+		</header>
+
+		<div class="loom-lib-grid">
+			{libs.map((l) => (
+				<a class="loom-lib-card" href={url(`/library/${l.id}/`)}>
+					<div class="loom-lib-head">
+						<Icon name={l.icon} class="loom-lib-icon" aria-hidden="true" />
+						<span class="loom-lib-count">{l.count}</span>
+					</div>
+					<h2 class="loom-lib-title">{l.label}</h2>
+					{l.desc && <p class="loom-lib-desc">{l.desc}</p>}
+					{l.newest && (
+						<span class="loom-lib-date">
+							更新 {l.newest.toISOString().slice(0, 10)}
+						</span>
+					)}
+				</a>
+			))}
+		</div>
+	</div>
+</MainGridLayout>
+
+<style>
+	.loom-lib-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: var(--sp-4);
+	}
+
+	.loom-lib-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-2);
+		padding: var(--sp-4);
+		border: 1px solid var(--loom-line);
+		border-radius: var(--r-md);
+		background: var(--loom-card);
+		text-decoration: none;
+		color: inherit;
+		min-height: 168px;
+		transition: border-color var(--dur-fast) var(--ease-out),
+			transform var(--dur-fast) var(--ease-out);
+	}
+
+	.loom-lib-card:hover {
+		border-color: var(--loom-accent);
+		transform: translateY(-2px);
+	}
+
+	.loom-lib-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.loom-lib-icon {
+		width: 22px;
+		height: 22px;
+		color: var(--loom-accent);
+	}
+
+	.loom-lib-count {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.78rem;
+		color: var(--loom-muted);
+		padding: 0.1rem 0.45rem;
+		border: 1px solid var(--loom-line);
+		border-radius: var(--r-pill);
+	}
+
+	.loom-lib-title {
+		margin: 0;
+		font-size: var(--fs-lg);
+		font-weight: var(--fw-semibold);
+		line-height: 1.35;
+	}
+
+	.loom-lib-desc {
+		margin: 0;
+		font-size: 0.82rem;
+		color: var(--loom-muted);
+		line-height: var(--lh-base);
+	}
+
+	.loom-lib-date {
+		margin-top: auto;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.72rem;
+		color: var(--loom-muted);
+	}
+</style>

@@ -1,4 +1,5 @@
 ---
+import { getCollection } from "astro:content";
 /**
  * Loom 首页 —— 门户入口
  *
@@ -19,6 +20,10 @@ const TOOLS = [
 	{ name: "达人采集 · MediaCrawler", status: "本机" },
 ];
 
+// 知识库统计：只取数量，不列清单（首页不该铺开 52 篇）
+const libraryDocs = await getCollection("library");
+const libraryLibs = new Set(libraryDocs.map((d) => d.data.domain)).size;
+
 const recentAssets = assets.slice(0, 3);
 const hasAny = assets.length > 0 || TOOLS.length > 0;
 ---
@@ -31,12 +36,13 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 			<p>{siteConfig.subtitle} · 看板看结论，资源取存货，工具直接用</p>
 			<div class="loom-stamp">
 				<span><b>{assets.length}</b> 份资源</span>
+				<span><b>{libraryDocs.length}</b> 篇笔记</span>
 				<span><b>{TOOLS.length}</b> 个工具</span>
 				{assetsLatest && <span>资源更新至 <b>{assetsLatest}</b></span>}
 			</div>
 		</header>
 
-		{/* 三入口 —— 首页第一屏就要能分出「去哪」 */}
+		{/* 四入口 —— 首页第一屏就要能分出「去哪」 */}
 		<nav class="loom-gate" aria-label="主入口">
 			<a class="loom-gate-card" href={url("/dashboards/")}>
 				<Icon name="material-symbols:space-dashboard-rounded" class="loom-gate-icon" aria-hidden="true" />
@@ -53,6 +59,17 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 				<Icon name="material-symbols:dataset-rounded" class="loom-gate-icon" aria-hidden="true" />
 				<span class="loom-gate-title">资源</span>
 				<span class="loom-gate-desc">数据集与图集 · 站内预览 · 评论索取</span>
+				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
+			</a>
+
+			<a class="loom-gate-card" href={url("/library/")}>
+				<Icon name="material-symbols:menu-book-rounded" class="loom-gate-icon" aria-hidden="true" />
+				<span class="loom-gate-title">知识库</span>
+				<span class="loom-gate-desc">
+					{libraryDocs.length > 0
+						? `${libraryDocs.length} 篇笔记 · ${libraryLibs} 个领域`
+						: "技术笔记与实战总结"}
+				</span>
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 

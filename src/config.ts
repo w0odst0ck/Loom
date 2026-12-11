@@ -55,6 +55,10 @@ export const navBarConfig: NavBarConfig = {
 			url: "/resources/",
 		},
 		{
+			name: "知识库",
+			url: "/library/",
+		},
+		{
 			name: "工具",
 			url: "/tools/",
 		},

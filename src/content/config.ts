@@ -22,7 +22,30 @@ const postsCollection = defineCollection({
 const specCollection = defineCollection({
 	schema: z.object({}),
 });
+
+/**
+ * 知识库文档 —— 来自 study-vault/knowledge，由 scripts/sync-library.sh 同步。
+ *
+ * 只收录技术领域（misc 雅思内容不公开）。
+ * domain 用于分组，由同步脚本按目录名写入，不依赖旧站的 JSON 索引。
+ */
+const libraryCollection = defineCollection({
+	type: "content",
+	schema: z.object({
+		title: z.string().optional(),
+		domain: z.string(),
+		/** 原文用 status: active 标记已完成的笔记 */
+		status: z.string().optional().default("active"),
+		created: z.coerce.date().optional(),
+		updated: z.coerce.date().optional(),
+		tags: z.array(z.string()).optional().default([]),
+		/** 原文里关联的复习卡 id —— 本站不做复习，保留字段但不用 */
+		cards: z.array(z.string()).optional().default([]),
+	}),
+});
+
 export const collections = {
 	posts: postsCollection,
 	spec: specCollection,
+	library: libraryCollection,
 };

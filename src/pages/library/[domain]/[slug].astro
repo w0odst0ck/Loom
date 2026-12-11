@@ -1,0 +1,282 @@
+---
+import { getCollection } from "astro:content";
+/**
+ * 文档详情 —— /library/<domain>/<slug>/
+ *
+ * 用 Loom 自己的 Markdown 渲染（astro-expressive-code 代码高亮、
+ * remark-math 公式），不依赖旧站的 highlight.js / marked。
+ */
+import { Icon } from "astro-icon/components";
+import { domainMeta } from "../../../data/library-domains";
+import MainGridLayout from "../../../layouts/MainGridLayout.astro";
+import { url } from "../../../utils/url-utils";
+
+export async function getStaticPaths() {
+	const all = await getCollection("library");
+	return all.map((entry) => ({
+		// entry.id 形如 "crawler/01-xxx.md" —— 必须剥掉 .md，否则 URL 变成 /01-xxx.md/
+		params: {
+			domain: entry.data.domain,
+			slug: (entry.id.split("/").pop() ?? entry.id).replace(/\.md$/, ""),
+		},
+		props: { entry },
+	}));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+
+const domain = entry.data.domain;
+const label = domainMeta(domain).label;
+
+/** 同领域内的上一篇 / 下一篇（按文件名排序，序号即顺序） */
+const siblings = (
+	await getCollection("library", (d) => d.data.domain === domain)
+).sort((a, b) => a.id.localeCompare(b.id));
+const idx = siblings.findIndex((s) => s.id === entry.id);
+const prev = idx > 0 ? siblings[idx - 1] : null;
+const next = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
+
+const updated = entry.data.updated ?? entry.data.created;
+const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
+---
+
+<MainGridLayout title={title} description={`${label} · 知识库`}>
+	<div class="loom-board">
+		<nav class="loom-breadcrumb" aria-label="面包屑">
+			<a href={url("/library/")}>知识库</a>
+			<span aria-hidden="true">/</span>
+			<a href={url(`/library/${domain}/`)}>{label}</a>
+			<span aria-hidden="true">/</span>
+			<span aria-current="page">{title}</span>
+		</nav>
+
+		<article class="loom-doc">
+			<header class="loom-doc-header">
+				<h1>{title}</h1>
+				<div class="loom-doc-meta">
+					{updated && (
+						<span>
+							<Icon name="material-symbols:schedule-rounded" class="loom-meta-icon" aria-hidden="true" />
+							{updated.toISOString().slice(0, 10)}
+						</span>
+					)}
+					{entry.data.tags && entry.data.tags.length > 0 && (
+						<span class="loom-doc-tagrow">
+							{entry.data.tags.map((t) => <span class="loom-tag">{t}</span>)}
+						</span>
+					)}
+				</div>
+			</header>
+
+			<div class="loom-markdown">
+				<Content />
+			</div>
+
+			<nav class="loom-doc-nav" aria-label="上一篇下一篇">
+				{prev ? (
+					<a class="loom-doc-navlink" href={url(`/library/${prev.id.replace(/\.md$/, "")}/`)}>
+						<span class="loom-doc-navdir">← 上一篇</span>
+						<span>{prev.data.title ?? prev.id.split("/").pop()}</span>
+					</a>
+				) : (
+					<span />
+				)}
+				{next ? (
+					<a class="loom-doc-navlink loom-doc-navlink--right" href={url(`/library/${next.id.replace(/\.md$/, "")}/`)}>
+						<span class="loom-doc-navdir">下一篇 →</span>
+						<span>{next.data.title ?? next.id.split("/").pop()}</span>
+					</a>
+				) : (
+					<span />
+				)}
+			</nav>
+		</article>
+	</div>
+</MainGridLayout>
+
+<style>
+	.loom-breadcrumb {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--sp-1);
+		font-size: 0.8rem;
+		color: var(--loom-muted);
+		margin-bottom: var(--sp-4);
+	}
+
+	.loom-breadcrumb a {
+		color: var(--loom-muted);
+		text-decoration: none;
+	}
+
+	.loom-breadcrumb a:hover {
+		color: var(--loom-accent);
+	}
+
+	.loom-doc {
+		max-width: 76ch;
+	}
+
+	.loom-doc-header {
+		padding-bottom: var(--sp-4);
+		border-bottom: 1px solid var(--loom-line);
+		margin-bottom: var(--sp-5);
+	}
+
+	.loom-doc-header h1 {
+		margin: 0 0 var(--sp-3);
+		font-size: var(--fs-2xl);
+		font-weight: var(--fw-bold);
+		line-height: 1.3;
+	}
+
+	.loom-doc-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--sp-3);
+		font-size: 0.75rem;
+		color: var(--loom-muted);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.loom-doc-meta > span {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-1);
+	}
+
+	.loom-meta-icon {
+		width: 14px;
+		height: 14px;
+	}
+
+	.loom-doc-tagrow {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: var(--sp-1);
+		font-family: var(--font-body);
+	}
+
+	/* Markdown 正文排版 */
+	.loom-markdown {
+		font-size: 0.95rem;
+		line-height: var(--lh-loose);
+		color: inherit;
+	}
+
+	.loom-markdown :global(h1),
+	.loom-markdown :global(h2),
+	.loom-markdown :global(h3),
+	.loom-markdown :global(h4) {
+		margin: var(--sp-5) 0 var(--sp-2);
+		font-weight: var(--fw-semibold);
+		line-height: var(--lh-tight);
+	}
+
+	/* 首行 h1 是标题，已由页头展示，避免重复 */
+	.loom-markdown :global(h1:first-child) {
+		display: none;
+	}
+
+	.loom-markdown :global(h2) {
+		font-size: var(--fs-xl);
+	}
+
+	.loom-markdown :global(h3) {
+		font-size: var(--fs-lg);
+	}
+
+	.loom-markdown :global(p) {
+		margin: 0 0 var(--sp-3);
+	}
+
+	.loom-markdown :global(ul),
+	.loom-markdown :global(ol) {
+		margin: 0 0 var(--sp-3);
+		padding-left: 1.4rem;
+	}
+
+	.loom-markdown :global(li) {
+		margin-bottom: var(--sp-1);
+	}
+
+	.loom-markdown :global(a) {
+		color: var(--loom-accent);
+	}
+
+	.loom-markdown :global(blockquote) {
+		margin: var(--sp-3) 0;
+		padding: var(--sp-2) var(--sp-3);
+		border-left: 2px solid var(--loom-accent);
+		color: var(--loom-muted);
+	}
+
+	.loom-markdown :global(code) {
+		font-family: var(--font-mono);
+		font-size: 0.88em;
+		padding: 0.1rem 0.3rem;
+		border-radius: var(--r-sm);
+		background: var(--loom-line);
+	}
+
+	.loom-markdown :global(pre code) {
+		background: none;
+		padding: 0;
+	}
+
+	.loom-markdown :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+		margin: var(--sp-3) 0;
+		font-size: 0.86rem;
+	}
+
+	.loom-markdown :global(th),
+	.loom-markdown :global(td) {
+		text-align: left;
+		padding: var(--sp-2);
+		border-bottom: 1px solid var(--loom-line);
+	}
+
+	.loom-markdown :global(th) {
+		font-weight: var(--fw-semibold);
+		color: var(--loom-muted);
+		font-size: 0.8rem;
+	}
+
+	.loom-doc-nav {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--sp-4);
+		margin-top: var(--sp-6);
+		padding-top: var(--sp-4);
+		border-top: 1px solid var(--loom-line);
+	}
+
+	.loom-doc-navlink {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-1);
+		max-width: 45%;
+		font-size: 0.85rem;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.loom-doc-navlink--right {
+		text-align: right;
+		margin-left: auto;
+	}
+
+	.loom-doc-navlink:hover {
+		color: var(--loom-accent);
+	}
+
+	.loom-doc-navdir {
+		font-size: 0.72rem;
+		color: var(--loom-muted);
+	}
+</style>

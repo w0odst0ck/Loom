@@ -1,0 +1,183 @@
+---
+import { getCollection } from "astro:content";
+/**
+ * 领域库 —— /library/<domain>/
+ *
+ * 该领域下的全部文档，卡片墙展示（标题 + 摘要 + 标签 + 更新时间）。
+ * 摘要从 Markdown 正文自动截取，原文没写 description 也能有内容。
+ */
+import { Icon } from "astro-icon/components";
+import { domainMeta } from "../../../data/library-domains";
+import MainGridLayout from "../../../layouts/MainGridLayout.astro";
+import { url } from "../../../utils/url-utils";
+
+export async function getStaticPaths() {
+	const all = await getCollection("library");
+	const domains = [...new Set(all.map((d) => d.data.domain))];
+	return domains.map((domain) => ({ params: { domain } }));
+}
+
+const { domain } = Astro.params;
+const all = await getCollection("library", (d) => d.data.domain === domain);
+
+/** 从正文提取摘要：跳过 frontmatter 与标题行，取第一段实质文字 */
+function excerpt(body: string, len = 110): string {
+	const lines = body
+		.replace(/^---[\s\S]*?---\n/, "")
+		.split("\n")
+		.map((l) => l.trim())
+		.filter(
+			(l) =>
+				l &&
+				!l.startsWith("#") &&
+				!l.startsWith(">") &&
+				!l.startsWith("|") &&
+				!l.startsWith("```"),
+		);
+	const text = lines[0] ?? "";
+	return text.length > len ? `${text.slice(0, len)}…` : text;
+}
+
+const docs = all
+	.sort((a, b) => a.id.localeCompare(b.id))
+	.map((d) => ({
+		id: d.id,
+		slug: (d.id.split("/").pop() ?? d.id).replace(/\.md$/, ""),
+		title: d.data.title ?? d.slug.replace(/^\d+-/, ""),
+		updated: d.data.updated ?? d.data.created,
+		tags: d.data.tags ?? [],
+		excerpt: excerpt(d.body ?? ""),
+	}));
+
+const label = domainMeta(domain ?? "").label;
+---
+
+<MainGridLayout title={label} description={`${label} · 知识库`}>
+	<div class="loom-board">
+		<nav class="loom-breadcrumb" aria-label="面包屑">
+			<a href={url("/library/")}>知识库</a>
+			<span aria-hidden="true">/</span>
+			<span aria-current="page">{label}</span>
+		</nav>
+
+		<header class="loom-masthead">
+			<p class="loom-eyebrow">{docs.length} 篇</p>
+			<h1>{label}</h1>
+		</header>
+
+		<div class="loom-doc-grid">
+			{docs.map((d) => (
+				<a class="loom-doc-card" href={url(`/library/${d.id}/`)}>
+					<h2>{d.title}</h2>
+					{d.excerpt && <p class="loom-doc-excerpt">{d.excerpt}</p>}
+					{d.tags.length > 0 && (
+						<div class="loom-doc-tags">
+							{d.tags.slice(0, 3).map((t) => <span class="loom-tag">{t}</span>)}
+						</div>
+					)}
+					<div class="loom-doc-foot">
+						{d.updated && (
+							<span class="loom-doc-date">{d.updated.toISOString().slice(0, 10)}</span>
+						)}
+						<span class="loom-doc-go">
+							阅读
+							<Icon name="material-symbols:chevron-right-rounded" class="loom-doc-go-icon" aria-hidden="true" />
+						</span>
+					</div>
+				</a>
+			))}
+		</div>
+	</div>
+</MainGridLayout>
+
+<style>
+	.loom-breadcrumb {
+		display: flex;
+		gap: var(--sp-1);
+		font-size: 0.8rem;
+		color: var(--loom-muted);
+		margin-bottom: var(--sp-4);
+	}
+
+	.loom-breadcrumb a {
+		color: var(--loom-muted);
+		text-decoration: none;
+	}
+
+	.loom-breadcrumb a:hover {
+		color: var(--loom-accent);
+	}
+
+	.loom-doc-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+		gap: var(--sp-4);
+	}
+
+	.loom-doc-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-2);
+		padding: var(--sp-4);
+		border: 1px solid var(--loom-line);
+		border-radius: var(--r-md);
+		background: var(--loom-card);
+		text-decoration: none;
+		color: inherit;
+		height: 100%;
+		transition: border-color var(--dur-fast) var(--ease-out),
+			transform var(--dur-fast) var(--ease-out);
+	}
+
+	.loom-doc-card:hover {
+		border-color: var(--loom-accent);
+		transform: translateY(-2px);
+	}
+
+	.loom-doc-card h2 {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: var(--fw-semibold);
+		line-height: 1.4;
+	}
+
+	.loom-doc-excerpt {
+		margin: 0;
+		font-size: 0.82rem;
+		color: var(--loom-muted);
+		line-height: var(--lh-base);
+	}
+
+	.loom-doc-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--sp-1);
+	}
+
+	.loom-doc-foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: auto;
+		padding-top: var(--sp-2);
+		border-top: 1px solid var(--loom-hair);
+		font-size: 0.72rem;
+		color: var(--loom-muted);
+	}
+
+	.loom-doc-date {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.loom-doc-go {
+		display: inline-flex;
+		align-items: center;
+		color: var(--loom-accent);
+	}
+
+	.loom-doc-go-icon {
+		width: 14px;
+		height: 14px;
+	}
+</style>
