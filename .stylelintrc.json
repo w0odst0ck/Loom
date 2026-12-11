@@ -28,6 +28,18 @@
 				"/^var\\(--card-sh/",
 				"/^none$/",
 				"/^inherit$/"
+			],
+			"font-size": [
+				"/^var\\(--fs-/",
+				"/^var\\(--card-/",
+				"/^clamp\\(/",
+				"/^calc\\(/",
+				"inherit",
+				"initial",
+				"unset",
+				"/^[0-9.]+em$/",
+				"/^1em$/",
+				"/^[0-9.]+px$/"
 			]
 		},
 		"declaration-property-value-disallowed-list": {

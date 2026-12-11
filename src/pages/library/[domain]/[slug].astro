@@ -100,7 +100,7 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--sp-1);
-		font-size: 0.8rem;
+		font-size: var(--fs-sm);
 		color: var(--loom-muted);
 		margin-bottom: var(--sp-4);
 	}
@@ -136,7 +136,7 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--sp-3);
-		font-size: 0.75rem;
+		font-size: var(--fs-xs);
 		color: var(--loom-muted);
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
@@ -162,7 +162,7 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 
 	/* Markdown 正文排版 */
 	.loom-markdown {
-		font-size: 0.95rem;
+		font-size: var(--fs-base);
 		line-height: var(--lh-loose);
 		color: inherit;
 	}
@@ -247,7 +247,7 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 		width: 100%;
 		border-collapse: collapse;
 		margin: var(--sp-3) 0;
-		font-size: 0.86rem;
+		font-size: var(--fs-sm);
 	}
 
 	.loom-markdown :global(th),
@@ -260,7 +260,7 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 	.loom-markdown :global(th) {
 		font-weight: var(--fw-semibold);
 		color: var(--loom-muted);
-		font-size: 0.8rem;
+		font-size: var(--fs-sm);
 	}
 
 	.loom-doc-nav {
@@ -277,7 +277,7 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 		flex-direction: column;
 		gap: var(--sp-1);
 		max-width: 45%;
-		font-size: 0.85rem;
+		font-size: var(--fs-sm);
 		color: inherit;
 		text-decoration: none;
 	}
@@ -292,7 +292,7 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 	}
 
 	.loom-doc-navdir {
-		font-size: 0.72rem;
+		font-size: var(--fs-xs);
 		color: var(--loom-muted);
 	}
 </style>

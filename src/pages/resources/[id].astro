@@ -155,7 +155,7 @@ const KIND_TONE: Record<string, string> = {
 	.loom-breadcrumb {
 		display: flex;
 		gap: 0.4rem;
-		font-size: 0.8rem;
+		font-size: var(--fs-sm);
 		color: var(--loom-muted);
 		margin-bottom: 1.25rem;
 	}
@@ -186,7 +186,7 @@ const KIND_TONE: Record<string, string> = {
 
 	.loom-asset-title-row h1 {
 		margin: 0;
-		font-size: 1.6rem;
+		font-size: var(--fs-xl);
 		font-weight: var(--fw-semibold);
 		line-height: 1.3;
 	}
@@ -194,7 +194,7 @@ const KIND_TONE: Record<string, string> = {
 	.loom-asset-lead {
 		margin: 0;
 		color: var(--loom-muted);
-		font-size: 0.95rem;
+		font-size: var(--fs-base);
 		line-height: 1.7;
 	}
 
@@ -206,7 +206,7 @@ const KIND_TONE: Record<string, string> = {
 	}
 
 	.loom-asset-facts dt {
-		font-size: 0.72rem;
+		font-size: var(--fs-xs);
 		letter-spacing: 0.04em;
 		color: var(--loom-muted);
 		margin-bottom: 0.15rem;
@@ -214,14 +214,14 @@ const KIND_TONE: Record<string, string> = {
 
 	.loom-asset-facts dd {
 		margin: 0;
-		font-size: 0.88rem;
+		font-size: var(--fs-sm);
 		font-variant-numeric: tabular-nums;
 	}
 
 	.loom-preview-count {
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
-		font-size: 0.75rem;
+		font-size: var(--fs-xs);
 		font-weight: 400;
 		color: var(--loom-muted);
 		margin-left: 0.4rem;
@@ -256,14 +256,14 @@ const KIND_TONE: Record<string, string> = {
 
 	.loom-preview-item figcaption {
 		padding: 0.5rem 0.65rem;
-		font-size: 0.78rem;
+		font-size: var(--fs-xs);
 		color: var(--loom-muted);
 	}
 
 	.loom-table {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 0.86rem;
+		font-size: var(--fs-sm);
 	}
 
 	.loom-table th,
@@ -275,7 +275,7 @@ const KIND_TONE: Record<string, string> = {
 
 	.loom-table th {
 		font-weight: 600;
-		font-size: 0.78rem;
+		font-size: var(--fs-xs);
 		color: var(--loom-muted);
 	}
 
@@ -297,6 +297,6 @@ const KIND_TONE: Record<string, string> = {
 	.loom-empty-note {
 		margin: 0;
 		color: var(--loom-muted);
-		font-size: 0.88rem;
+		font-size: var(--fs-sm);
 	}
 </style>
