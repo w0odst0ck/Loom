@@ -202,9 +202,9 @@ async function handleRequest(request, env) {
 		return new Response(null, { status: 204 });
 	}
 
-	// ⚠️ _worker.js 高级模式里，Worker 会接管**所有**请求。
-	// 不显式回退到静态资源，/、/analytics.js 等全部会 404。
-	// 只有 /api/* 归这个 Worker 处理，其余交给 env.ASSETS。
+	// _worker.js 高级模式里 Worker 接管所有请求，非 /api/* 交给静态资源。
+	// 未知路径由 Pages 依据 dist/404.html 返回 404 —— 前提是这个文件存在
+	// （src/pages/404.astro 构建时会输出到 dist/404.html）。
 	if (!url.pathname.startsWith("/api/")) {
 		return env.ASSETS.fetch(request);
 	}

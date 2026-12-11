@@ -1,0 +1,106 @@
+---
+/**
+ * 404 页 —— /404.html
+ *
+ * Pages Function 用 env.ASSETS.fetch() 代理静态资源时，未知路径会返回
+ * 首页 HTML（SPA 语义），状态码仍是 200。后果：
+ *   · 任意乱路径都"存在"，搜索引擎当重复页面收录
+ *   · 用户输错地址看到首页，以为站点坏了
+ *
+ * 放一个 404.astro 后，Pages 会用它的产物做真正的 404（状态码 404）。
+ */
+import { Icon } from "astro-icon/components";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { url } from "../utils/url-utils";
+---
+
+<MainGridLayout title="页面不存在" description="404">
+	<div class="loom-board">
+		<div class="loom-404">
+			<p class="loom-404-code">404</p>
+			<h1>这里没有东西</h1>
+			<p class="loom-404-note">
+				地址可能拼错了，或者内容已经移走。
+			</p>
+			<nav class="loom-404-links">
+				<a class="loom-404-link" href={url("/")}>
+					<Icon name="material-symbols:home-rounded" class="loom-404-icon" aria-hidden="true" />
+					回首页
+				</a>
+				<a class="loom-404-link" href={url("/library/")}>
+					<Icon name="material-symbols:menu-book-rounded" class="loom-404-icon" aria-hidden="true" />
+					知识库
+				</a>
+				<a class="loom-404-link" href={url("/tools/")}>
+					<Icon name="material-symbols:construction-rounded" class="loom-404-icon" aria-hidden="true" />
+					工具
+				</a>
+			</nav>
+		</div>
+	</div>
+</MainGridLayout>
+
+<style>
+	.loom-404 {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--sp-2);
+		padding: var(--sp-7) 0;
+		max-width: 52ch;
+	}
+
+	.loom-404-code {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 3.5rem;
+		font-weight: var(--fw-bold);
+		line-height: 1;
+		color: var(--loom-accent);
+		letter-spacing: var(--ls-tight);
+	}
+
+	.loom-404 h1 {
+		margin: 0;
+		font-size: var(--fs-2xl);
+		font-weight: var(--fw-semibold);
+	}
+
+	.loom-404-note {
+		margin: 0 0 var(--sp-3);
+		color: var(--loom-muted);
+		font-size: 0.9rem;
+		line-height: var(--lh-base);
+	}
+
+	.loom-404-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--sp-2);
+	}
+
+	.loom-404-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-1);
+		padding: var(--sp-2) var(--sp-3);
+		border: 1px solid var(--loom-line);
+		border-radius: var(--r-sm);
+		color: inherit;
+		text-decoration: none;
+		font-size: 0.85rem;
+		transition: border-color var(--dur-fast) var(--ease-out),
+			color var(--dur-fast) var(--ease-out);
+	}
+
+	.loom-404-link:hover {
+		border-color: var(--loom-accent);
+		color: var(--loom-accent);
+	}
+
+	.loom-404-icon {
+		width: 16px;
+		height: 16px;
+	}
+</style>
