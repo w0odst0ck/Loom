@@ -6,7 +6,6 @@ import { getCollection } from "astro:content";
  * 该领域下的全部文档，卡片墙展示（标题 + 摘要 + 标签 + 更新时间）。
  * 摘要从 Markdown 正文自动截取，原文没写 description 也能有内容。
  */
-import { Icon } from "astro-icon/components";
 import { domainMeta } from "../../../data/library-domains";
 import MainGridLayout from "../../../layouts/MainGridLayout.astro";
 import { url } from "../../../utils/url-utils";
@@ -20,24 +19,6 @@ export async function getStaticPaths() {
 const { domain } = Astro.params;
 const all = await getCollection("library", (d) => d.data.domain === domain);
 
-/** 从正文提取摘要：跳过 frontmatter 与标题行，取第一段实质文字 */
-function excerpt(body: string, len = 60): string {
-	const lines = body
-		.replace(/^---[\s\S]*?---\n/, "")
-		.split("\n")
-		.map((l) => l.trim())
-		.filter(
-			(l) =>
-				l &&
-				!l.startsWith("#") &&
-				!l.startsWith(">") &&
-				!l.startsWith("|") &&
-				!l.startsWith("```"),
-		);
-	const text = lines[0] ?? "";
-	return text.length > len ? `${text.slice(0, len)}…` : text;
-}
-
 const docs = all
 	.sort((a, b) => a.id.localeCompare(b.id))
 	.map((d) => ({
@@ -45,8 +26,6 @@ const docs = all
 		slug: (d.id.split("/").pop() ?? d.id).replace(/\.md$/, ""),
 		title: d.data.title ?? d.slug.replace(/^\d+-/, ""),
 		updated: d.data.updated ?? d.data.created,
-		tags: d.data.tags ?? [],
-		excerpt: excerpt(d.body ?? ""),
 	}));
 
 const label = domainMeta(domain ?? "").label;
@@ -69,21 +48,9 @@ const label = domainMeta(domain ?? "").label;
 			{docs.map((d) => (
 				<a class="loom-doc-card" href={url(`/library/${domain}/${d.slug}/`)}>
 					<h2>{d.title}</h2>
-					{d.excerpt && <p class="loom-doc-excerpt">{d.excerpt}</p>}
-					{d.tags.length > 0 && (
-						<div class="loom-doc-tags">
-							{d.tags.slice(0, 3).map((t) => <span class="loom-tag">{t}</span>)}
-						</div>
+					{d.updated && (
+						<span class="loom-doc-date">{d.updated.toISOString().slice(0, 10)}</span>
 					)}
-					<div class="loom-doc-foot">
-						{d.updated && (
-							<span class="loom-doc-date">{d.updated.toISOString().slice(0, 10)}</span>
-						)}
-						<span class="loom-doc-go">
-							阅读
-							<Icon name="material-symbols:chevron-right-rounded" class="loom-doc-go-icon" aria-hidden="true" />
-						</span>
-					</div>
 				</a>
 			))}
 		</div>
@@ -114,17 +81,17 @@ const label = domainMeta(domain ?? "").label;
 		gap: var(--sp-4);
 	}
 
+	/* 极简卡：只有标题和日期，靠 hover 变色提示可点 */
 	.loom-doc-card {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
-		padding: var(--sp-4);
+		gap: var(--sp-1);
+		padding: var(--sp-3) var(--sp-4);
 		border: 1px solid var(--loom-line);
 		border-radius: var(--r-md);
 		background: var(--loom-card);
 		text-decoration: none;
 		color: inherit;
-		height: 100%;
 		transition: border-color var(--dur-fast) var(--ease-out),
 			transform var(--dur-fast) var(--ease-out);
 	}
@@ -136,60 +103,13 @@ const label = domainMeta(domain ?? "").label;
 
 	.loom-doc-card h2 {
 		margin: 0;
-		font-size: 1rem;
+		font-size: 0.95rem;
 		font-weight: var(--fw-semibold);
-		line-height: 1.4;
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-
-	.loom-doc-excerpt {
-		margin: 0;
-		font-size: 0.82rem;
-		color: var(--loom-muted);
-		line-height: var(--lh-base);
-		/* 固定两行：摘要长短不一时卡片高度才齐（实测 162/183/204 三种高度） */
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-		min-height: calc(2 * var(--lh-base) * 0.82rem);
-	}
-
-	.loom-doc-tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--sp-1);
-	}
-
-	.loom-doc-foot {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-top: auto;
-		padding-top: var(--sp-2);
-		border-top: 1px solid var(--loom-hair);
-		font-size: 0.72rem;
-		color: var(--loom-muted);
+		line-height: 1.45;
 	}
 
 	.loom-doc-date {
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
-	}
-
-	.loom-doc-go {
-		display: inline-flex;
-		align-items: center;
-		color: var(--loom-accent);
-	}
-
-	.loom-doc-go-icon {
-		width: 14px;
-		height: 14px;
 	}
 </style>
