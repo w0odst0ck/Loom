@@ -3,6 +3,12 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main]
+  # 笔记库更新时由 study-vault 的 workflow 触发。
+  # 没有这条的话，作者改完笔记还要手动碰一下 Loom 才会重新部署。
+  repository_dispatch:
+    types: [vault-updated]
+  # 手动补跑（改了 Secrets 或想强制刷新时）
+  workflow_dispatch:
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -27,6 +33,20 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # 从 study-vault 拉知识库原文。
+      # 为什么不放在 Loom 仓库里：笔记是独立项目，有自己的历史与提交节奏；
+      # 复制一份进来会双写、漂移。
+      # 为什么不用 submodule：submodule 会绑定具体 commit，作者每次改笔记
+      # 还得回 Loom 更新指针，等于多一步手工操作。
+      #
+      # 仓库已公开（2026-12-12），所以 clone 不需要 token。
+      # 之前写的 `if: secrets.X != ''` 在 GitHub Actions 是非法用法：
+      # secrets 上下文不能出现在 steps.if / jobs.if 里，会直接报语法错误。
+      - name: Sync library from study-vault
+        run: |
+          git clone --depth 1 https://github.com/w0odst0ck/study-vault.git /tmp/study-vault
+          LIBRARY_SRC=/tmp/study-vault/knowledge ./scripts/sync-library.sh
 
       - name: Build
         run: pnpm build
