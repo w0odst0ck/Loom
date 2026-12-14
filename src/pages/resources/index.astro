@@ -13,12 +13,11 @@ const kinds = countByKind();
 const hasAsset = assets.length > 0;
 ---
 
-<MainGridLayout title="资源" description="本地采集的数据集与图集，站内预览、评论索取">
+<MainGridLayout title="资源" description="资源">
 	<div class="loom-board">
 		<header class="loom-masthead">
 			<p class="loom-eyebrow">Resources</p>
 			<h1>资源</h1>
-			<p>自己采集、筛选过的数据集与图集 · 站内预览 · 原档在本地</p>
 			<div class="loom-stamp">
 				<span><b>{assets.length}</b> 份</span>
 				{kinds.gallery > 0 && <span><b>{kinds.gallery}</b> 图集</span>}
@@ -29,12 +28,7 @@ const hasAsset = assets.length > 0;
 
 		{!hasAsset && (
 			<div class="loom-empty">
-				<p class="loom-empty-title">资源还没开始采集</p>
-				<p class="loom-empty-note">
-					框架已就绪。图集采集开始后，往
-					<code>site/assets/manifest.json</code>
-					里加一条记录，这里自动出现。
-				</p>
+				<p class="loom-empty-title">还没有资源</p>
 			</div>
 		)}
 
@@ -93,89 +87,7 @@ const hasAsset = assets.length > 0;
 		gap: 1.25rem;
 	}
 
-	/* 外观由 cards.css 的 --solid 预设提供；缩略图要贴边，故去掉内边距 */
-	.loom-asset-card {
-		overflow: hidden;
-		--card-pad: 0;
-	}
 
-	/* 卡内文字区自己留白（缩略图不需要 padding） */
-	.loom-asset-card .loom-asset-body {
-		padding: var(--sp-4);
-	}
-
-	.loom-asset-card--planned,
-	.loom-asset-card--collecting {
-		opacity: 0.9;
-	}
-
-	.loom-asset-thumbs {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 1px;
-		aspect-ratio: 16 / 9;
-		background: var(--loom-line);
-	}
-
-	.loom-asset-thumbs img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-	}
-
-	.loom-asset-thumbs img:only-child {
-		grid-column: span 2;
-	}
-
-	.loom-asset-body {
-		display: flex;
-		flex-direction: column;
-		gap: 0.6rem;
-		padding: 1rem 1.1rem 1.1rem;
-		flex: 1;
-	}
-
-	.loom-asset-head {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 0.6rem;
-	}
-
-	.loom-asset-head h3 {
-		margin: 0;
-		font-size: var(--fs-base);
-		font-weight: 600;
-		line-height: 1.4;
-	}
-
-	.loom-asset-summary {
-		margin: 0;
-		color: var(--loom-muted);
-		font-size: var(--fs-sm);
-		line-height: 1.6;
-	}
-
-	.loom-asset-tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-	}
-
-	.loom-asset-foot {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-top: auto;
-		padding-top: 0.6rem;
-		font-size: var(--fs-xs);
-		color: var(--loom-muted);
-	}
-
-	.loom-asset-go {
-		color: var(--loom-accent);
-	}
 
 	.loom-empty {
 		padding: 3rem 1.5rem;

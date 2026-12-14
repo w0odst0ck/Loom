@@ -33,7 +33,6 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 		<header class="loom-masthead">
 			<p class="loom-eyebrow">Personal Data Loom</p>
 			<h1>把散落的数据<br />织成一匹布</h1>
-			<p>{siteConfig.subtitle} · 看板看结论，资源取存货，工具直接用</p>
 			<div class="loom-stamp">
 				<span><b>{assets.length}</b> 份资源</span>
 				<span><b>{libraryDocs.length}</b> 篇笔记</span>
@@ -49,8 +48,8 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 				<span class="loom-card__title loom-gate-title">看板</span>
 				<span class="loom-card__meta loom-gate-desc">
 					{assets.length > 0
-						? `${assets.length} 份资源 · ${kinds.gallery} 图集 / ${kinds.dataset} 数据集`
-						: "采集了什么、有多少"}
+						? `${kinds.gallery} 图集 · ${kinds.dataset} 数据集`
+						: ""}
 				</span>
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
@@ -58,7 +57,7 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 			<a class="loom-card loom-card--glass loom-gate-card" href={url("/resources/")}>
 				<Icon name="material-symbols:dataset-rounded" class="loom-gate-icon" aria-hidden="true" />
 				<span class="loom-card__title loom-gate-title">资源</span>
-				<span class="loom-card__meta loom-gate-desc">数据集与图集 · 站内预览 · 评论索取</span>
+				<span class="loom-card__meta loom-gate-desc">{assets.length} 份资源</span>
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 
@@ -68,7 +67,7 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 				<span class="loom-card__meta loom-gate-desc">
 					{libraryDocs.length > 0
 						? `${libraryDocs.length} 篇笔记 · ${libraryLibs} 个领域`
-						: "技术笔记与实战总结"}
+						: ""}
 				</span>
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
@@ -76,18 +75,14 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 			<a class="loom-card loom-card--glass loom-gate-card" href={url("/tools/")}>
 				<Icon name="material-symbols:construction-rounded" class="loom-gate-icon" aria-hidden="true" />
 				<span class="loom-card__title loom-gate-title">工具</span>
-				<span class="loom-card__meta loom-gate-desc">{TOOLS.length} 个可直接用的小工具</span>
+				<span class="loom-card__meta loom-gate-desc">{TOOLS.length} 个工具</span>
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 		</nav>
 
 		{!hasAny && (
 			<div class="loom-empty">
-				<p class="loom-empty-title">框架已就绪，等内容填充</p>
-				<p class="loom-empty-note">
-					往 <code>site/assets/manifest.json</code> 加资源、
-					往 <code>site/src/pages/tools.astro</code> 加工具，这里自动出现。
-				</p>
+				<p class="loom-empty-title">还没有内容</p>
 			</div>
 		)}
 
@@ -111,12 +106,6 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 			</section>
 		)}
 
-		<footer class="loom-footer">
-			<p class="loom-footer-note">
-				T+1 静态快照 · 构建时读数据 · 运行时零请求<br />
-				原档保存在本地，站上只放预览
-			</p>
-		</footer>
 	</div>
 </MainGridLayout>
 
@@ -147,11 +136,11 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 	}
 
 	.loom-gate-title {
-		--card-title-size: 1.15rem;
+		--card-title-size: var(--fs-lg);
 	}
 
 	.loom-gate-desc {
-		--card-meta-size: 0.83rem;
+		--card-meta-size: var(--fs-sm);
 		line-height: 1.6;
 	}
 

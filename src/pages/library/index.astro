@@ -43,12 +43,11 @@ const recent = [...docs]
 	.map((d) => ({ ...d, domainLabel: domainMeta(d.domain).label }));
 ---
 
-<MainGridLayout title="知识库" description="技术、项目与踩过的坑 · 持续更新">
+<MainGridLayout title="知识库" description="知识库">
 	<div class="loom-board">
 		<header class="loom-masthead">
 			<p class="loom-eyebrow">Library</p>
 			<h1>知识库</h1>
-			<p>技术、项目与踩过的坑 · 按主题分册，持续更新</p>
 			<div class="loom-stamp">
 				<span><b>{total}</b> 篇文档</span>
 				<span><b>{libs.length}</b> 个库</span>
@@ -133,7 +132,7 @@ const recent = [...docs]
 	}
 
 	.loom-lib-desc {
-		--card-meta-size: 0.82rem;
+		--card-meta-size: var(--fs-xs);
 		font-family: var(--font-body);
 		line-height: var(--lh-base);
 	}

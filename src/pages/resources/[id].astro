@@ -60,8 +60,8 @@ const KIND_TONE: Record<string, string> = {
 				)}
 				{asset.size && (
 					<div>
-						<dt>原档体积</dt>
-						<dd>{asset.size}（本地）</dd>
+						<dt>文件体积</dt>
+						<dd>{asset.size}</dd>
 					</div>
 				)}
 				<div>
@@ -141,9 +141,6 @@ const KIND_TONE: Record<string, string> = {
 		{previews.length === 0 && !asset.description && (
 			<div class="loom-empty">
 				<p class="loom-empty-title">暂无预览</p>
-				<p class="loom-empty-note">
-					这份资源还没有预览内容。需要的话可以在下方留言询问。
-				</p>
 			</div>
 		)}
 
@@ -227,10 +224,15 @@ const KIND_TONE: Record<string, string> = {
 		margin-left: 0.4rem;
 	}
 
+	/* 预览网格 —— 竖图多，不能统一 4:3 裁。
+	   原图多为 9:16（1080×1920），强制 4:3 + object-fit:cover
+	   会把人物横向切掉一半。改成各图保持自身比例、
+	   只限最大高度，竖图自然变窄，整张图都看得见。 */
 	.loom-preview-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
 		gap: 0.85rem;
+		align-items: start;
 	}
 
 	.loom-preview-item {
@@ -243,11 +245,13 @@ const KIND_TONE: Record<string, string> = {
 
 	.loom-preview-item img {
 		width: 100%;
-		aspect-ratio: 4 / 3;
-		object-fit: cover;
+		/* 不设 aspect-ratio：让图片自己决定高度 */
+		max-height: 320px;
+		object-fit: contain;
 		display: block;
 		cursor: zoom-in;
 		transition: transform 0.2s;
+		background: color-mix(in oklch, currentColor 4%, transparent);
 	}
 
 	.loom-preview-item:hover img {

@@ -42,15 +42,11 @@ const hasData = assets.length > 0;
 		<header class="loom-masthead">
 			<p class="loom-eyebrow">Dashboards</p>
 			<h1>看板</h1>
-			<p>采集了什么、有多少 · 静态快照 · 构建时更新</p>
 		</header>
 
 		{!hasData && (
 			<div class="loom-empty">
 				<p class="loom-empty-title">还没有数据</p>
-				<p class="loom-empty-note">
-					资源清单是空的，看板无从统计。等第一批图集或数据集入册后，这里自动出图。
-				</p>
 			</div>
 		)}
 

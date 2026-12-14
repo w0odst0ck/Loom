@@ -55,3 +55,105 @@ const thumbs = (asset.previews ?? []).slice(0, 4);
 		</div>
 	</div>
 </a>
+
+<style>
+	/* 外观由 cards.css 的 --solid 预设提供；缩略图要贴边，故去掉内边距 */
+	.loom-asset-card {
+		overflow: hidden;
+		--card-pad: 0;
+	}
+
+	/* 卡内文字区自己留白（缩略图不需要 padding） */
+	.loom-asset-card .loom-asset-body {
+		padding: var(--sp-4);
+	}
+
+	.loom-asset-card--planned,
+	.loom-asset-card--collecting {
+		opacity: 0.9;
+	}
+
+	/* 卡片内部样式必须放在组件里。
+	   Astro 默认给 <style> 加 data-astro-cid-* 作用域，页面级样式
+	   命中不到子组件渲染的 DOM —— 之前这些规则写在 index.astro，
+	   等于全部失效（缩略图裸着长到 672px 高，卡片被撑成 2520px）。 */
+	/* 缩略图条 —— 4 张横排，固定高度。
+	   之前的 2×2 + aspect-ratio:16/9 有问题：宽 320px 时每格高 180px，
+	   两行就是 360px，卡片被缩略图挤满，标题反而看不见。
+	   改成一排 4 格、固定 72px 高，缩略图回归「装饰」定位。 */
+	.loom-asset-thumbs {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		/* 行也显式定高：只给容器 height 时，grid 行会被图片的
+		   固有比例撑开（实测竖图把 72px 的条撑到 188px）。 */
+		grid-template-rows: 72px;
+		gap: 1px;
+		height: 72px;
+		background: var(--loom-line);
+		/* 图片裁切后溢出部分不要露出来 */
+		overflow: hidden;
+	}
+
+	.loom-asset-thumbs img {
+		width: 100%;
+		height: 72px;
+		min-height: 0;
+		object-fit: cover;
+		display: block;
+	}
+
+	/* 不足 4 张时铺满整行，不留灰缝 */
+	.loom-asset-thumbs img:only-child {
+		grid-column: span 4;
+	}
+
+	.loom-asset-body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		padding: 1rem 1.1rem 1.1rem;
+		flex: 1;
+	}
+
+	.loom-asset-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.6rem;
+	}
+
+	.loom-asset-head h3 {
+		margin: 0;
+		font-size: var(--fs-base);
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	.loom-asset-summary {
+		margin: 0;
+		color: var(--loom-muted);
+		font-size: var(--fs-sm);
+		line-height: 1.6;
+	}
+
+	.loom-asset-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+
+	.loom-asset-foot {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-top: auto;
+		padding-top: 0.6rem;
+		font-size: var(--fs-xs);
+		color: var(--loom-muted);
+	}
+
+	.loom-asset-go {
+		color: var(--loom-accent);
+	}
+
+</style>
