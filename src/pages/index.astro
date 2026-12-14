@@ -9,23 +9,18 @@ import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import { assets, assetsLatest, countByKind } from "../components/loom/assets";
 import { siteConfig } from "../config";
+import { tools } from "../data/tools";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { url } from "../utils/url-utils";
 
 const kinds = countByKind();
-
-/** 工具清单 —— 与 /tools/ 页保持一致（那边是权威，这里只取数量与首项做预览） */
-const TOOLS = [
-	{ name: "选品工具 · PageHarvest", status: "可用" },
-	{ name: "达人采集 · MediaCrawler", status: "本机" },
-];
 
 // 知识库统计：只取数量，不列清单（首页不该铺开 52 篇）
 const libraryDocs = await getCollection("library");
 const libraryLibs = new Set(libraryDocs.map((d) => d.data.domain)).size;
 
 const recentAssets = assets.slice(0, 3);
-const hasAny = assets.length > 0 || TOOLS.length > 0;
+const hasAny = assets.length > 0 || libraryDocs.length > 0 || tools.length > 0;
 ---
 
 <MainGridLayout description={`${siteConfig.title} —— ${siteConfig.subtitle}`}>
@@ -36,7 +31,7 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 			<div class="loom-stamp">
 				<span><b>{assets.length}</b> 份资源</span>
 				<span><b>{libraryDocs.length}</b> 篇笔记</span>
-				<span><b>{TOOLS.length}</b> 个工具</span>
+				<span><b>{tools.length}</b> 个工具</span>
 				{assetsLatest && <span>资源更新至 <b>{assetsLatest}</b></span>}
 			</div>
 		</header>
@@ -46,36 +41,46 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 			<a class="loom-card loom-card--glass loom-gate-card" href={url("/dashboards/")}>
 				<Icon name="material-symbols:space-dashboard-rounded" class="loom-gate-icon" aria-hidden="true" />
 				<span class="loom-card__title loom-gate-title">看板</span>
-				<span class="loom-card__meta loom-gate-desc">
-					{assets.length > 0
-						? `${kinds.gallery} 图集 · ${kinds.dataset} 数据集`
-						: ""}
-				</span>
+				{assets.length > 0 && (
+					<span class="loom-card__meta loom-gate-desc">
+						{[
+							kinds.gallery > 0 ? `${kinds.gallery} 图集` : null,
+							kinds.dataset > 0 ? `${kinds.dataset} 数据集` : null,
+							kinds.document > 0 ? `${kinds.document} 文档` : null,
+						]
+							.filter(Boolean)
+							.join(" · ")}
+					</span>
+				)}
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 
 			<a class="loom-card loom-card--glass loom-gate-card" href={url("/resources/")}>
 				<Icon name="material-symbols:dataset-rounded" class="loom-gate-icon" aria-hidden="true" />
 				<span class="loom-card__title loom-gate-title">资源</span>
-				<span class="loom-card__meta loom-gate-desc">{assets.length} 份资源</span>
+				{assets.length > 0 && (
+					<span class="loom-card__meta loom-gate-desc">{assets.length} 份资源</span>
+				)}
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 
 			<a class="loom-card loom-card--glass loom-gate-card" href={url("/library/")}>
 				<Icon name="material-symbols:menu-book-rounded" class="loom-gate-icon" aria-hidden="true" />
 				<span class="loom-card__title loom-gate-title">知识库</span>
-				<span class="loom-card__meta loom-gate-desc">
-					{libraryDocs.length > 0
-						? `${libraryDocs.length} 篇笔记 · ${libraryLibs} 个领域`
-						: ""}
-				</span>
+				{libraryDocs.length > 0 && (
+					<span class="loom-card__meta loom-gate-desc">
+						{libraryDocs.length} 篇笔记 · {libraryLibs} 个领域
+					</span>
+				)}
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 
 			<a class="loom-card loom-card--glass loom-gate-card" href={url("/tools/")}>
 				<Icon name="material-symbols:construction-rounded" class="loom-gate-icon" aria-hidden="true" />
 				<span class="loom-card__title loom-gate-title">工具</span>
-				<span class="loom-card__meta loom-gate-desc">{TOOLS.length} 个工具</span>
+				{tools.length > 0 && (
+					<span class="loom-card__meta loom-gate-desc">{tools.length} 个工具</span>
+				)}
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 		</nav>
@@ -217,10 +222,4 @@ const hasAny = assets.length > 0 || TOOLS.length > 0;
 		margin-bottom: 1.5rem;
 	}
 
-	.loom-empty-note code {
-		padding: 0.1rem 0.35rem;
-		border-radius: var(--r-sm);
-		background: var(--loom-line);
-		font-size: 0.85em;
-	}
 </style>

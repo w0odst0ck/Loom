@@ -634,13 +634,6 @@
 	font-weight: var(--fw-semibold);
 }
 
-.loom-empty-note {
-	margin: 0;
-	color: var(--loom-muted);
-	font-size: var(--fs-sm);
-	line-height: var(--lh-loose);
-}
-
 /* 标签筛选 chip —— 资源页与博客页共用，放全局避免两处各写一遍 */
 .loom-filter {
 	display: flex;
