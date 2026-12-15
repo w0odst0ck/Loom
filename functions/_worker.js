@@ -199,7 +199,8 @@ async function handleCollect(request, env) {
  *     防滥用靠 IP 限流 + 长度上限 + 删除密钥，而不是人工审批。
  *   - 分页按 page（如 resources / pumrlpum），一个页面一个留言墙。
  *
- * 表结构见 schema-comments.sql，由部署流程自动建表。
+ * 建表在 worker 内自动完成（见 ensureSchema）：首次请求时
+ * CREATE TABLE IF NOT EXISTS，不依赖 CLI / API / CI 步骤。
  */
 
 const MAX_NAME = 24;
