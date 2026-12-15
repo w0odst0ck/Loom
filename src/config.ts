@@ -7,6 +7,18 @@ import type {
 } from "./types/config";
 import { LinkPreset } from "./types/config";
 
+/**
+ * 知识库开关 —— 2026-12-15 用户决定暂时下线
+ *
+ * 为什么做成开关而不是删代码：文档要全部重写，页面结构本身没问题，
+ * 重写一部分后要重新上线。一个布尔量控制三处：顶栏链接、首页入口卡、
+ * 路由生成。改回 true 即恢复，不用翻代码改多处。
+ *
+ * 关闭时 /library/* 仍会构建（Astro 静态路由），只是站上不再有入口。
+ * 若要连直接访问也挡掉，得在 404 或 middleware 里处理 —— 当前不需要。
+ */
+export const libraryEnabled = false;
+
 export const siteConfig: SiteConfig = {
 	title: "Loom",
 	subtitle: "把散落的数据织成一匹布",
@@ -54,10 +66,8 @@ export const navBarConfig: NavBarConfig = {
 			name: "资源",
 			url: "/resources/",
 		},
-		{
-			name: "知识库",
-			url: "/library/",
-		},
+		// 知识库暂时下线（见 libraryEnabled）
+		...(libraryEnabled ? [{ name: "知识库", url: "/library/" }] : []),
 		{
 			name: "工具",
 			url: "/tools/",
