@@ -247,6 +247,47 @@ function cleanPage(page) {
 	return p.slice(0, 40) || "resources";
 }
 
+/**
+ * 确保 comments 表存在 —— 首次访问自动建表。
+ *
+ * 为什么在 worker 里建而不是 CI：本机到 Cloudflare API 不通，
+ * 而改 .github/workflows/deploy.yml 需要 token 的 workflow scope
+ * （当前没有）。worker 自身持有 D1 绑定，是唯一稳定可用的通道。
+ *
+ * CREATE TABLE IF NOT EXISTS 天然幂等，重复调用无副作用；
+ * 用一个模块级 Promise 缓存，避免并发请求重复建表。
+ */
+let schemaReady = null;
+
+function ensureSchema(env) {
+	if (schemaReady) return schemaReady;
+	schemaReady = (async () => {
+		const stmts = [
+			`CREATE TABLE IF NOT EXISTS comments (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				page TEXT NOT NULL,
+				name TEXT NOT NULL DEFAULT '匿名',
+				content TEXT NOT NULL,
+				ip_hash TEXT NOT NULL,
+				created_at TEXT NOT NULL,
+				deleted INTEGER NOT NULL DEFAULT 0
+			)`,
+			`CREATE INDEX IF NOT EXISTS idx_comments_page_created
+				ON comments (page, created_at DESC)`,
+			`CREATE INDEX IF NOT EXISTS idx_comments_ip_created
+				ON comments (ip_hash, created_at DESC)`,
+		];
+		for (const sql of stmts) {
+			await env.DB.prepare(sql).run();
+		}
+	})().catch((err) => {
+		// 建表失败不要永久缓存失败状态，下次请求重试
+		schemaReady = null;
+		throw err;
+	});
+	return schemaReady;
+}
+
 /** GET /api/comments?page=xxx —— 读留言 */
 async function handleListComments(url, env) {
 	const page = cleanPage(url.searchParams.get("page"));
@@ -262,13 +303,27 @@ async function handleListComments(url, env) {
 			.all();
 		return json({ ok: true, page, comments: results ?? [] });
 	} catch (err) {
-		// 表不存在时给出明确提示，而不是 500
 		const msg = String(err);
 		if (msg.includes("no such table")) {
-			return json(
-				{ ok: false, error: "评论区尚未初始化（comments 表不存在）" },
-				503,
-			);
+			// 首次访问：建表后重试一次
+			try {
+				await ensureSchema(env);
+				const { results } = await env.DB.prepare(
+					`SELECT id, name, content, created_at
+					 FROM comments
+					 WHERE page = ? AND deleted = 0
+					 ORDER BY created_at DESC
+					 LIMIT ?`,
+				)
+					.bind(page, PAGE_SIZE)
+					.all();
+				return json({ ok: true, page, comments: results ?? [] });
+			} catch (e2) {
+				return json(
+					{ ok: false, error: `建表失败：${String(e2).slice(0, 100)}` },
+					503,
+				);
+			}
 		}
 		return json({ ok: false, error: msg.slice(0, 120) }, 503);
 	}
@@ -329,10 +384,23 @@ async function handlePostComment(request, env, ipSalt) {
 	} catch (err) {
 		const msg = String(err);
 		if (msg.includes("no such table")) {
-			return json(
-				{ ok: false, error: "评论区尚未初始化（comments 表不存在）" },
-				503,
-			);
+			// 首次发帖时表可能还不存在（没人读过列表）
+			try {
+				await ensureSchema(env);
+				const now = new Date().toISOString();
+				await env.DB.prepare(
+					`INSERT INTO comments (page, name, content, ip_hash, created_at, deleted)
+					 VALUES (?, ?, ?, ?, ?, 0)`,
+				)
+					.bind(page, name, rawContent, ip, now)
+					.run();
+				return json({ ok: true, name, content: rawContent, created_at: now });
+			} catch (e2) {
+				return json(
+					{ ok: false, error: `建表失败：${String(e2).slice(0, 100)}` },
+					503,
+				);
+			}
 		}
 		return json({ ok: false, error: msg.slice(0, 120) }, 503);
 	}
