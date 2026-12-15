@@ -66,15 +66,20 @@ MAX_PREVIEWS = 9
 # 用户口径（2026-12-15）：用 favorite/retweet/reply/quote/bookmark/view
 # 加权打分，取 top。直接加权会被 view_count（30 万级）吃掉全部差异，
 # 所以每项先取 log1p 压到同一量级，再加权。
-# 权重分配思路：主动互动（收藏/书签/转推）> 被动曝光（浏览）。
-# quote 权重最低 —— 多数推文是 0，区分度差。
+# 权重分配（用户 2026-12-15 拍板）：
+#   收藏 .60 + 书签 .25 = .85 直接指定，是绝对主导的两项；
+#   其余四项按各自原比例 .15/.15/.05/.05 等比缩小到合计 .15。
+#   结果是转推/回复各 .0562、引用/浏览各 .0187。
+# 为什么收藏压过浏览：收藏是观众主动留下的强信号，浏览划过去就算。
+# 实测贡献占比：收藏 69.6% / 书签 21.4% / 转推 3.4% / 浏览 3.2% /
+# 回复 2.4% / 引用 0.1%。
 ENGAGEMENT_WEIGHTS = {
-    "favorite_count": 0.35,
+    "favorite_count": 0.60,
     "bookmark_count": 0.25,
-    "retweet_count": 0.15,
-    "reply_count": 0.15,
-    "quote_count": 0.05,
-    "view_count": 0.05,
+    "retweet_count": 0.0562,
+    "reply_count": 0.0562,
+    "quote_count": 0.0187,
+    "view_count": 0.0187,
 }
 # 这些字段存进索引，方便日后调权重重排而不必重读 zip
 ENGAGEMENT_FIELDS = tuple(ENGAGEMENT_WEIGHTS)
