@@ -7,7 +7,7 @@
  */
 import AssetCard from "../../components/loom/AssetCard.astro";
 import { allTags, assets, countByKind } from "../../components/loom/assets";
-import Comments from "../../components/loom/Comments.astro";
+import WallComments from "../../components/loom/WallComments.astro";
 import MainGridLayout from "../../layouts/MainGridLayout.astro";
 
 const kinds = countByKind();
@@ -55,8 +55,8 @@ const hasAsset = assets.length > 0;
 		{/* 全站共用的一个讨论区 —— 固定 term，所有访客进同一个帖子。
 		    与详情页的「一资源一帖」不同：这里是许愿/交流的地方，
 		    不绑定具体资源。 */}
-		<Comments
-			term="resources-wishlist"
+		<WallComments
+			page="resources"
 			heading="可许愿"
 			note="想找什么素材、希望补充哪类图集，留言即可。"
 		/>
