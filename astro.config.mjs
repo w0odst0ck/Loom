@@ -15,7 +15,7 @@ import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
-import { expressiveCodeConfig } from "./src/config.ts";
+import { expressiveCodeConfig, libraryEnabled } from "./src/config.ts";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
@@ -104,7 +104,12 @@ export default defineConfig({
 			}
 		}),
         svelte(),
-		sitemap(),
+		// 知识库下线时把它从 sitemap 排除，避免搜索引擎继续收录；
+		// 页面本身仍构建（用户重写后开开关即可恢复）。见 src/config.ts。
+		sitemap({
+			filter: (page) =>
+				libraryEnabled || !page.includes("/library/"),
+		}),
 	],
 	markdown: {
 		remarkPlugins: [
