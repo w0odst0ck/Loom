@@ -1,0 +1,323 @@
+---
+/**
+ * 自建评论区 —— 无需登录
+ *
+ * 替代 Giscus：giscus.app 国内直连不可达（HTTPS 超时 000），
+ * 且要求访客登录 GitHub。这里走同源 /api/comments，不跨境、零登录。
+ *
+ * 交互设计：
+ *   - 昵称可空，留空显示「匿名」
+ *   - 提交后就地插入列表顶部，不整页刷新
+ *   - 失败的提示直接显示在表单下方，不弹窗
+ */
+interface Props {
+	/** 留言墙标识，决定和后端哪一堆留言对应 */
+	page: string;
+	/** 区块标题 */
+	heading?: string;
+	/** 标题下说明，不传则不显示 */
+	note?: string;
+}
+
+const { page, heading = "留言", note } = Astro.props;
+---
+
+<section class="loom-comments" data-comments data-page={page}>
+	<h2 class="loom-comments-title">{heading}</h2>
+	{note && <p class="loom-comments-note">{note}</p>}
+
+	<form class="loom-comment-form" data-comment-form>
+		<input
+			class="loom-comment-input loom-comment-name"
+			type="text"
+			name="name"
+			maxlength="24"
+			placeholder="昵称（可留空）"
+			autocomplete="nickname"
+		/>
+		<textarea
+			class="loom-comment-input loom-comment-body"
+			name="content"
+			maxlength="1000"
+			rows="3"
+			placeholder="说点什么…"
+			required
+		></textarea>
+		<div class="loom-comment-actions">
+			<span class="loom-comment-status" data-comment-status></span>
+			<button type="submit" class="loom-comment-submit">发送</button>
+		</div>
+	</form>
+
+	<div class="loom-comment-list" data-comment-list>
+		<p class="loom-comment-empty" data-comment-empty>还没有留言</p>
+	</div>
+</section>
+
+<script>
+	const MAX = 1000;
+
+	function fmtTime(iso: string): string {
+		const d = new Date(iso);
+		if (Number.isNaN(d.getTime())) return "";
+		const pad = (n: number) => String(n).padStart(2, "0");
+		return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+	}
+
+	function escapeHtml(s: string): string {
+		return s
+			.replace(/&/g, "&amp;")
+			.replace(/</g, "&lt;")
+			.replace(/>/g, "&gt;")
+			.replace(/"/g, "&quot;");
+	}
+
+	function renderItem(c: { name: string; content: string; created_at: string }) {
+		const el = document.createElement("div");
+		el.className = "loom-comment-item";
+		el.innerHTML = `
+			<div class="loom-comment-head">
+				<span class="loom-comment-author">${escapeHtml(c.name)}</span>
+				<time class="loom-comment-time">${fmtTime(c.created_at)}</time>
+			</div>
+			<div class="loom-comment-text">${escapeHtml(c.content)}</div>
+		`;
+		return el;
+	}
+
+	async function setup(root: HTMLElement) {
+		const page = root.dataset.page || "resources";
+		const form = root.querySelector<HTMLFormElement>("[data-comment-form]");
+		const list = root.querySelector<HTMLElement>("[data-comment-list]");
+		const empty = root.querySelector<HTMLElement>("[data-comment-empty]");
+		const status = root.querySelector<HTMLElement>("[data-comment-status]");
+		if (!form || !list || !status) return;
+
+		// 读留言
+		try {
+			const r = await fetch(`/api/comments?page=${encodeURIComponent(page)}`);
+			const d = await r.json();
+			if (d.ok && Array.isArray(d.comments) && d.comments.length) {
+				empty?.remove();
+				for (const c of d.comments) list.appendChild(renderItem(c));
+			} else if (!d.ok) {
+				status.textContent = d.error || "留言加载失败";
+				status.classList.add("is-error");
+			}
+		} catch {
+			status.textContent = "留言加载失败";
+			status.classList.add("is-error");
+		}
+
+		// 发留言
+		form.addEventListener("submit", async (e) => {
+			e.preventDefault();
+			const btn = form.querySelector<HTMLButtonElement>("button[type=submit]");
+			const fd = new FormData(form);
+			const content = String(fd.get("content") ?? "").trim();
+			const name = String(fd.get("name") ?? "").trim();
+
+			status.classList.remove("is-error");
+			if (!content) {
+				status.textContent = "写点什么再发";
+				status.classList.add("is-error");
+				return;
+			}
+			if (content.length > MAX) {
+				status.textContent = `最多 ${MAX} 字`;
+				status.classList.add("is-error");
+				return;
+			}
+
+			if (btn) btn.disabled = true;
+			status.textContent = "发送中…";
+
+			try {
+				const r = await fetch("/api/comments", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ page, name, content }),
+				});
+				const d = await r.json();
+				if (d.ok) {
+					empty?.remove();
+					list.prepend(
+						renderItem({
+							name: d.name ?? (name || "匿名"),
+							content: d.content ?? content,
+							created_at: d.created_at ?? new Date().toISOString(),
+						}),
+					);
+					form.reset();
+					status.textContent = "已发送";
+					status.classList.add("is-ok");
+					setTimeout(() => {
+						status.textContent = "";
+						status.classList.remove("is-ok");
+					}, 2500);
+				} else {
+					status.textContent = d.error || "发送失败";
+					status.classList.add("is-error");
+				}
+			} catch {
+				status.textContent = "网络异常，稍后再试";
+				status.classList.add("is-error");
+			} finally {
+				if (btn) btn.disabled = false;
+			}
+		});
+	}
+
+	function initAll() {
+		for (const root of document.querySelectorAll<HTMLElement>("[data-comments]")) {
+			if (root.dataset.wired === "1") continue;
+			root.dataset.wired = "1";
+			void setup(root);
+		}
+	}
+
+	initAll();
+	// swup 切页后重新绑定
+	document.addEventListener("swup:page:view", initAll);
+</script>
+
+<style>
+	.loom-comments {
+		margin-top: 3rem;
+		padding-top: 1.75rem;
+		border-top: 1px solid var(--loom-line);
+	}
+
+	.loom-comments-title {
+		font-size: var(--fs-lg);
+		font-weight: 600;
+		margin: 0 0 0.4rem;
+	}
+
+	.loom-comments-note {
+		margin: 0 0 var(--sp-4);
+		color: var(--loom-muted);
+		font-size: var(--fs-sm);
+		line-height: var(--lh-base);
+	}
+
+	.loom-comment-form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-2);
+		margin-bottom: var(--sp-5);
+	}
+
+	.loom-comment-input {
+		width: 100%;
+		padding: var(--sp-2) var(--sp-3);
+		border: 1px solid var(--loom-line);
+		border-radius: var(--r-sm);
+		background: var(--loom-card-bg);
+		color: inherit;
+		font-family: var(--font-body);
+		font-size: var(--fs-sm);
+		line-height: var(--lh-base);
+		transition: border-color 0.15s;
+	}
+
+	.loom-comment-input:focus {
+		outline: none;
+		border-color: var(--loom-accent);
+	}
+
+	.loom-comment-name {
+		max-width: 220px;
+	}
+
+	.loom-comment-body {
+		resize: vertical;
+		min-height: 76px;
+	}
+
+	.loom-comment-actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--sp-3);
+	}
+
+	.loom-comment-status {
+		font-size: var(--fs-xs);
+		color: var(--loom-muted);
+	}
+
+	.loom-comment-status.is-error {
+		color: var(--danger, #d94a3d);
+	}
+
+	.loom-comment-status.is-ok {
+		color: var(--loom-accent);
+	}
+
+	.loom-comment-submit {
+		padding: var(--sp-1) var(--sp-4);
+		border: 1px solid var(--loom-accent);
+		border-radius: var(--r-sm);
+		background: var(--loom-accent);
+		color: #fff;
+		font-size: var(--fs-sm);
+		cursor: pointer;
+		transition: opacity 0.15s;
+	}
+
+	.loom-comment-submit:hover:not(:disabled) {
+		opacity: 0.88;
+	}
+
+	.loom-comment-submit:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	.loom-comment-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-3);
+	}
+
+	.loom-comment-item {
+		padding: var(--sp-3) var(--sp-4);
+		border: 1px solid var(--loom-line);
+		border-radius: var(--r-sm);
+		background: var(--loom-card-bg);
+	}
+
+	.loom-comment-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--sp-3);
+		margin-bottom: var(--sp-1);
+	}
+
+	.loom-comment-author {
+		font-size: var(--fs-sm);
+		font-weight: 600;
+	}
+
+	.loom-comment-time {
+		font-size: var(--fs-xs);
+		color: var(--loom-muted);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.loom-comment-text {
+		font-size: var(--fs-sm);
+		line-height: var(--lh-base);
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+
+	.loom-comment-empty {
+		margin: 0;
+		color: var(--loom-muted);
+		font-size: var(--fs-sm);
+	}
+</style>
