@@ -8,7 +8,7 @@ import { getCollection } from "astro:content";
  */
 import { Icon } from "astro-icon/components";
 import { assets, assetsLatest, countByKind } from "../components/loom/assets";
-import { siteConfig } from "../config";
+import { libraryEnabled, siteConfig } from "../config";
 import { tools } from "../data/tools";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { url } from "../utils/url-utils";
@@ -20,7 +20,10 @@ const libraryDocs = await getCollection("library");
 const libraryLibs = new Set(libraryDocs.map((d) => d.data.domain)).size;
 
 const recentAssets = assets.slice(0, 3);
-const hasAny = assets.length > 0 || libraryDocs.length > 0 || tools.length > 0;
+const hasAny =
+	assets.length > 0 ||
+	(libraryEnabled && libraryDocs.length > 0) ||
+	tools.length > 0;
 ---
 
 <MainGridLayout description={`${siteConfig.title} —— ${siteConfig.subtitle}`}>
@@ -30,7 +33,7 @@ const hasAny = assets.length > 0 || libraryDocs.length > 0 || tools.length > 0;
 			<h1>把散落的数据<br />织成一匹布</h1>
 			<div class="loom-stamp">
 				<span><b>{assets.length}</b> 份资源</span>
-				<span><b>{libraryDocs.length}</b> 篇笔记</span>
+				{libraryEnabled && <span><b>{libraryDocs.length}</b> 篇笔记</span>}
 				<span><b>{tools.length}</b> 个工具</span>
 				{assetsLatest && <span>资源更新至 <b>{assetsLatest}</b></span>}
 			</div>
@@ -64,16 +67,18 @@ const hasAny = assets.length > 0 || libraryDocs.length > 0 || tools.length > 0;
 				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
 			</a>
 
-			<a class="loom-card loom-card--glass loom-gate-card" href={url("/library/")}>
-				<Icon name="material-symbols:menu-book-rounded" class="loom-gate-icon" aria-hidden="true" />
-				<span class="loom-card__title loom-gate-title">知识库</span>
-				{libraryDocs.length > 0 && (
-					<span class="loom-card__meta loom-gate-desc">
-						{libraryDocs.length} 篇笔记 · {libraryLibs} 个领域
-					</span>
-				)}
-				<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
-			</a>
+			{libraryEnabled && (
+				<a class="loom-card loom-card--glass loom-gate-card" href={url("/library/")}>
+					<Icon name="material-symbols:menu-book-rounded" class="loom-gate-icon" aria-hidden="true" />
+					<span class="loom-card__title loom-gate-title">知识库</span>
+					{libraryDocs.length > 0 && (
+						<span class="loom-card__meta loom-gate-desc">
+							{libraryDocs.length} 篇笔记 · {libraryLibs} 个领域
+						</span>
+					)}
+					<Icon name="material-symbols:arrow-forward-rounded" class="loom-gate-arrow" aria-hidden="true" />
+				</a>
+			)}
 
 			<a class="loom-card loom-card--glass loom-gate-card" href={url("/tools/")}>
 				<Icon name="material-symbols:construction-rounded" class="loom-gate-icon" aria-hidden="true" />
