@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import pathlib
 import re
 import sys
@@ -60,6 +61,33 @@ THUMB_QUALITY = 80
 # 只设上限 —— 小于 10 张，即最多 9 张；图集本身不足 9 张就全放。
 # 不做下限约束：只有 3、4 张的图集也是完整内容，不该被拦。
 MAX_PREVIEWS = 9
+
+# ── 预览排序：按互动热度打分 ──────────────────────────
+# 用户口径（2026-12-15）：用 favorite/retweet/reply/quote/bookmark/view
+# 加权打分，取 top。直接加权会被 view_count（30 万级）吃掉全部差异，
+# 所以每项先取 log1p 压到同一量级，再加权。
+# 权重分配思路：主动互动（收藏/书签/转推）> 被动曝光（浏览）。
+# quote 权重最低 —— 多数推文是 0，区分度差。
+ENGAGEMENT_WEIGHTS = {
+    "favorite_count": 0.35,
+    "bookmark_count": 0.25,
+    "retweet_count": 0.15,
+    "reply_count": 0.15,
+    "quote_count": 0.05,
+    "view_count": 0.05,
+}
+# 这些字段存进索引，方便日后调权重重排而不必重读 zip
+ENGAGEMENT_FIELDS = tuple(ENGAGEMENT_WEIGHTS)
+
+
+def engagement_score(m: dict) -> float:
+    """互动热度分。各指标取 log1p 消除量级差，再按权重累加。"""
+    total = 0.0
+    for field, weight in ENGAGEMENT_WEIGHTS.items():
+        v = m.get(field)
+        if isinstance(v, int) and v > 0:
+            total += weight * math.log1p(v)
+    return round(total, 4)
 
 
 def slug_ok(s: str) -> bool:
@@ -196,11 +224,17 @@ def main() -> int:
             "content": (m.get("content") or "").strip(),
             "bytes": zf.getinfo(name).file_size,
             "src": f"/assets/{args.id}/{stem}.webp",
+            # 同一推文的多张图共用一组指标，用于去重时挑代表图
+            "tweet_id": str(m.get("tweet_id") or m.get("conversation_id") or bn),
+            "score": engagement_score(m),
+            **{f: m.get(f, 0) for f in ENGAGEMENT_FIELDS},
         }
 
-    # 新的在前；无日期的排最后
+    # 按互动热度降序；同分再用日期兜底（新的在前）
     all_images = sorted(
-        merged.values(), key=lambda e: (e.get("date") or "", e.get("file") or ""), reverse=True
+        merged.values(),
+        key=lambda e: (e.get("score") or 0, e.get("date") or ""),
+        reverse=True,
     )
     print(f"合并后总计: {len(all_images)} 张（新增 {len(merged) - len(existing_index)}）")
 
@@ -216,7 +250,25 @@ def main() -> int:
     # 磁盘上只留展示用的那几张。已有 webp 不重复转换。
     previews = []
     total_bytes = 0
-    to_show = all_images[:MAX_PREVIEWS]
+    # 按推文去重：一条推文可能有多张图（同一 tweet_id 同分）。
+    # 不去重的话，9 个名额会被 4~5 条推文占满，预览看起来重复。
+    # 每条推文只保留分数最高的一张（即列表里最先出现的那张）。
+    deduped: list[dict] = []
+    seen_tweets: set[str] = set()
+    for e in all_images:
+        tid = e.get("tweet_id") or e.get("file") or ""
+        if tid in seen_tweets:
+            continue
+        seen_tweets.add(tid)
+        deduped.append(e)
+        if len(deduped) >= MAX_PREVIEWS:
+            break
+    to_show = deduped
+    if len(deduped) < MAX_PREVIEWS:
+        print(
+            f"  按推文去重后仅 {len(deduped)} 条内容"
+            f"（共 {len(all_images)} 张图，{len({e.get('tweet_id') for e in all_images})} 条推文）"
+        )
     # 本次 zip 里有的文件名 → 可现场转换；其余靠已有 webp
     zip_by_base = {base_of(n): n for n in images}
 
@@ -245,6 +297,12 @@ def main() -> int:
         )
 
     print(f"  预览 {len(previews)} 张（本次转换 {converted}，复用 {len(previews) - converted}）")
+    if previews:
+        top = to_show[0]
+        print(
+            f"  热度最高：{top['file']}（分 {top.get('score')}，"
+            f"收藏 {top.get('favorite_count', 0)}）"
+        )
 
     # 清掉不再被引用的 webp（只清本 id 目录内、且不在预览列表里的）
     keep = {f"{e['stem']}.webp" for e in to_show}
