@@ -409,7 +409,14 @@ async function handlePostComment(request, env, ipSalt) {
 /** DELETE /api/comments?id=N —— 删留言（需 ADMIN_TOKEN） */
 async function handleDeleteComment(request, env, adminToken) {
 	if (!adminToken) {
-		return json({ ok: false, error: "未配置删除密钥" }, 503);
+		return json(
+			{
+				ok: false,
+				error:
+					"未配置删除密钥。用 wrangler pages secret put COMMENT_ADMIN_TOKEN --project-name zhangzhongze 设置",
+			},
+			503,
+		);
 	}
 	const provided = request.headers.get("x-admin-token") || "";
 	// 定长比较，避免时序侧信道
