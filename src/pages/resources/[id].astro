@@ -6,7 +6,7 @@ import { assets, KIND_LABEL, STATUS_LABEL } from "../../components/loom/assets";
  * 静态生成：getStaticPaths 从 manifest 展开，每条资源一个页面。
  * 图集展示全部预览图（点击放大走 PhotoSwipe），数据集展示字段表，底部挂 Giscus。
  */
-import Comments from "../../components/loom/Comments.astro";
+import WallComments from "../../components/loom/WallComments.astro";
 import MainGridLayout from "../../layouts/MainGridLayout.astro";
 import { url } from "../../utils/url-utils";
 
@@ -144,7 +144,7 @@ const KIND_TONE: Record<string, string> = {
 			</div>
 		)}
 
-		<Comments term={`asset:${asset.id}`} title={asset.title} />
+		<WallComments page={asset.id} heading="留言" note="需要完整图集？在下方说明用途即可。" />
 	</div>
 </MainGridLayout>
 
