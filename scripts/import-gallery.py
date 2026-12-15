@@ -56,11 +56,10 @@ THUMB_QUALITY = 80
 # 详情页只放少量预览。图集动辄上百张，全渲染既拖首屏、
 # 也让页面变成刷不完的图墙；挑 10 张足够说明「这批图是什么」。
 # 想看全部走评论区索取原档（资源页定位本来如此）。
-# 预览张数：用户口径「大于 3 张、小于 10 张」，即 4~9。
-# 取 8 张：9 宫格不满一格，8 张在任何列数下都能对齐成整行
-# （4 列 2 行、2 列 4 行），不会出现最后一行半空。
-MIN_PREVIEWS = 4
-MAX_PREVIEWS = 8
+# 预览张数：不强制具体数字（用户 2026-12-15：「不强求数量」）。
+# 只设上限 —— 小于 10 张，即最多 9 张；图集本身不足 9 张就全放。
+# 不做下限约束：只有 3、4 张的图集也是完整内容，不该被拦。
+MAX_PREVIEWS = 9
 
 
 def slug_ok(s: str) -> bool:
@@ -217,11 +216,6 @@ def main() -> int:
     # 磁盘上只留展示用的那几张。已有 webp 不重复转换。
     previews = []
     total_bytes = 0
-    if len(all_images) < MIN_PREVIEWS:
-        print(
-            f"  ⚠ 图集只有 {len(all_images)} 张，低于建议下限 {MIN_PREVIEWS} 张；"
-            f"按实际数量全部展示"
-        )
     to_show = all_images[:MAX_PREVIEWS]
     # 本次 zip 里有的文件名 → 可现场转换；其余靠已有 webp
     zip_by_base = {base_of(n): n for n in images}
