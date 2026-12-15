@@ -12,9 +12,13 @@ interface Props {
 	term: string;
 	/** 讨论标题，未传则用 term */
 	title?: string;
+	/** 区块标题，默认「留言」 */
+	heading?: string;
+	/** 标题下的一句话说明，不传则不显示 */
+	note?: string;
 }
 
-const { term, title } = Astro.props;
+const { term, title, heading = "留言", note } = Astro.props;
 
 // Giscus 必需参数（仓库 ID / 分类 ID 来自 GitHub GraphQL，硬编码在此避免运行时请求）
 const REPO = "w0odst0ck/Loom";
@@ -23,11 +27,9 @@ const CATEGORY = "General";
 const CATEGORY_ID = "DIC_kwDOT139684DLPsp";
 ---
 
-<section class="loom-comments" aria-labelledby="comments-heading">
-	<h2 class="loom-comments-title" id="comments-heading">
-		留言
-	</h2>
-	<p class="loom-comments-note">需要完整图集？在下方说明用途即可。</p>
+<section class="loom-comments" aria-labelledby={`comments-${term}`}>
+	<h2 class="loom-comments-title" id={`comments-${term}`}>{heading}</h2>
+	{note && <p class="loom-comments-note">{note}</p>}
 	<div
 		class="loom-comments-mount"
 		data-repo={REPO}
