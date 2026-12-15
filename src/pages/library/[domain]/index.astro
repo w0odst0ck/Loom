@@ -77,12 +77,27 @@ const label = domainMeta(domain ?? "").label;
 
 	.loom-doc-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+		/* 上限 420px：文档卡高度固定 96px，列太宽会变成细缝
+		   （1024px 两列时单列 484px，宽高比 5.04）。 */
+		grid-template-columns: repeat(auto-fill, minmax(320px, 420px));
 		gap: var(--sp-4);
+		justify-content: start;
 	}
 
 	/* 外观与文字尺度都由 cards.css 决定，这里只声明卡片变体 */
+	/* 文档卡只有标题 + 日期，内容单薄。
+	   不给最小高度时卡片被压成 274×44（宽高比 6.2），在网格里
+	   像一条条细缝，没有卡片感。min-height 让它回到正常比例，
+	   同时把日期推到卡片底部，多张并排时日期对齐成一条基线。 */
 	.loom-doc-card {
 		--card-pad: var(--sp-3) var(--sp-4);
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-2);
+		min-height: 96px;
+	}
+
+	.loom-doc-card .loom-card__meta {
+		margin-top: auto;
 	}
 </style>

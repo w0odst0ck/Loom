@@ -82,7 +82,10 @@ import { url } from "../utils/url-utils";
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
 		gap: var(--sp-4);
-		align-items: start;
+		/* stretch 配合 .loom-tool-card{height:100%} 让**同一行**等高。
+		   原先写 start 会让 height:100% 失效，同行也不等高。
+		   注意：单列布局下每张卡各占一行，高度随内容，参差属正常。 */
+		align-items: stretch;
 	}
 
 	/* 外观由 cards.css 的 --solid 预设提供（工具卡内容密集，

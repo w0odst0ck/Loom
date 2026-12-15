@@ -75,7 +75,7 @@
 }
 
 .loom-masthead h1 {
-	font-size: clamp(2rem, 5vw, 3rem);
+	font-size: var(--fs-hero);
 	font-weight: 700;
 	line-height: 1.12;
 	letter-spacing: -0.02em;
@@ -231,7 +231,7 @@
 }
 
 .loom-kpi-value {
-	font-size: clamp(1.5rem, 3.2vw, 2rem);
+	font-size: var(--fs-hero-sm);
 	font-weight: 700;
 	letter-spacing: var(--ls-tight);
 	line-height: 1.1;
