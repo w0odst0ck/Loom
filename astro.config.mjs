@@ -75,7 +75,11 @@ export default defineConfig({
 				codeBackground: "var(--codeblock-bg)",
 				borderRadius: "0.75rem",
 				borderColor: "none",
-				codeFontSize: "0.875rem",
+				// 写成 14px 而非 0.875rem：后者在 16px 正文下算出 14.4px，
+				// 不在 7 级 token 上，且与行内代码（--fs-sm=14px）差 0.4px。
+				// 这里不能写 var(--fs-sm) —— Expressive Code 在构建期把该值
+				// 内联进生成的 <style>，var() 不会被解析成数字。
+				codeFontSize: "14px",
 				codeFontFamily: "'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
 				codeLineHeight: "1.5rem",
 				frames: {

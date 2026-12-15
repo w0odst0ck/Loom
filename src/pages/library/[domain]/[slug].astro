@@ -214,9 +214,14 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 		color: var(--loom-muted);
 	}
 
+	/* 行内代码与代码块用同一套字号。
+	   原先只写 `0.88em`，它同时命中行内 <code> 和代码块里的
+	   <code> —— 后者在 expressive-code 的 1em 基础上再乘一次，
+	   得到 16×0.88×0.88 ≈ 12.4px，和文档卡里的 14px 不一致。
+	   改用绝对 token，两层都不再受父级 em 影响。 */
 	.loom-markdown :global(code) {
 		font-family: var(--font-mono);
-		font-size: 0.88em;
+		font-size: var(--fs-sm);
 		padding: 0.1rem 0.3rem;
 		border-radius: var(--r-sm);
 		background: var(--loom-line);
@@ -232,6 +237,9 @@ const title = entry.data.title ?? entry.id.split("/").pop() ?? entry.id;
 	.loom-markdown :global(pre code) {
 		background: none;
 		padding: 0;
+		/* 不要在这里写 font-size —— 会覆盖 .expressive-code pre > code
+		   的 var(--ec-codeFontSize)，让代码块退化成继承 UI 字号。
+		   代码块字号统一在 astro.config.mjs 的 styleOverrides.codeFontSize 定。 */
 	}
 
 	/* 图片与表格同样不能超容器 */
