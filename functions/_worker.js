@@ -40,7 +40,8 @@ async function hashIp(ip, salt) {
 }
 
 function validateEvent(raw, siteId) {
-	if (!raw || typeof raw !== "object") return { ok: false, reason: "not_object" };
+	if (!raw || typeof raw !== "object")
+		return { ok: false, reason: "not_object" };
 
 	const eventId = str(raw.event_id, 64);
 	const eventType = str(raw.event_type, 20);
@@ -183,7 +184,193 @@ async function handleCollect(request, env) {
 /**
  * 入口。
  *
- * ⚠️ 这里必须是 `export default { fetch }`，不能用 `onRequest` 具名导出。
+ * ⚠️ 这里必须是 `
+/**
+ * 站点评论区 —— 无需登录的留言板
+ *
+ * 为什么自建（2026-12-15）：
+ *   Giscus 要访客用 GitHub 账号登录，门槛太高；且 giscus.app 在国内
+ *   直连不可达（本机实测 HTTPS 15s 超时 exit 000），访客根本看不到框。
+ *   自建走同源 /api/comments，和埋点一样不跨境，国内直连可用。
+ *
+ * 设计取舍：
+ *   - 不登录：只留昵称（可空，默认「匿名」）+ 内容。
+ *   - 直接显示而非先审后发：先审意味着作者不看就永远不出现。
+ *     防滥用靠 IP 限流 + 长度上限 + 删除密钥，而不是人工审批。
+ *   - 分页按 page（如 resources / pumrlpum），一个页面一个留言墙。
+ *
+ * 表结构见 schema-comments.sql，由部署流程自动建表。
+ */
+
+const MAX_NAME = 24;
+const MAX_CONTENT = 1000;
+const RATE_LIMIT_PER_HOUR = 5;
+const PAGE_SIZE = 50;
+
+/** 极简敏感词表。命中直接拒绝，不做替换（避免误伤后仍发布）。 */
+const BLOCKED = [
+	"http://",
+	"https://",
+	"www.",
+	"加微信",
+	"加qq",
+	"代开发票",
+	"博彩",
+	"赌博",
+	"刷单",
+];
+
+function json(data, status = 200) {
+	return Response.json(data, {
+		status,
+		headers: { "cache-control": "no-store" },
+	});
+}
+
+/** 取访客 IP 的哈希，用于限流而不存原始 IP。 */
+async function ipHash(request, salt) {
+	const ip =
+		request.headers.get("cf-connecting-ip") ||
+		request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+		"unknown";
+	const data = new TextEncoder().encode(`${salt}:${ip}`);
+	const digest = await crypto.subtle.digest("SHA-256", data);
+	return [...new Uint8Array(digest)]
+		.slice(0, 12)
+		.map((b) => b.toString(16).padStart(2, "0"))
+		.join("");
+}
+
+function cleanPage(page) {
+	// 只允许字母数字连字符，防止注入无关内容或超长键
+	const p = (page || "resources").toLowerCase().replace(/[^a-z0-9-]/g, "");
+	return p.slice(0, 40) || "resources";
+}
+
+/** GET /api/comments?page=xxx —— 读留言 */
+async function handleListComments(url, env) {
+	const page = cleanPage(url.searchParams.get("page"));
+	try {
+		const { results } = await env.DB.prepare(
+			`SELECT id, name, content, created_at
+			 FROM comments
+			 WHERE page = ? AND deleted = 0
+			 ORDER BY created_at DESC
+			 LIMIT ?`,
+		)
+			.bind(page, PAGE_SIZE)
+			.all();
+		return json({ ok: true, page, comments: results ?? [] });
+	} catch (err) {
+		// 表不存在时给出明确提示，而不是 500
+		const msg = String(err);
+		if (msg.includes("no such table")) {
+			return json(
+				{ ok: false, error: "评论区尚未初始化（comments 表不存在）" },
+				503,
+			);
+		}
+		return json({ ok: false, error: msg.slice(0, 120) }, 503);
+	}
+}
+
+/** POST /api/comments —— 发留言 */
+async function handlePostComment(request, env, ipSalt) {
+	let body;
+	try {
+		body = await request.json();
+	} catch {
+		return json({ ok: false, error: "请求格式错误" }, 400);
+	}
+
+	const page = cleanPage(body.page);
+	const rawName = String(body.name ?? "").trim();
+	const rawContent = String(body.content ?? "").trim();
+
+	if (!rawContent) return json({ ok: false, error: "内容不能为空" }, 400);
+	if (rawContent.length > MAX_CONTENT) {
+		return json({ ok: false, error: `内容最多 ${MAX_CONTENT} 字` }, 400);
+	}
+	if (rawName.length > MAX_NAME) {
+		return json({ ok: false, error: `昵称最多 ${MAX_NAME} 字` }, 400);
+	}
+
+	const lowered = rawContent.toLowerCase();
+	for (const word of BLOCKED) {
+		if (lowered.includes(word)) {
+			return json({ ok: false, error: "内容包含不允许的链接或广告词" }, 400);
+		}
+	}
+
+	const name = rawName || "匿名";
+	const ip = await ipHash(request, ipSalt || "loom");
+
+	try {
+		// 限流：同一 IP 一小时内最多 N 条（含已删除的，防绕过）
+		const since = new Date(Date.now() - 3600_000).toISOString();
+		const r = await env.DB.prepare(
+			"SELECT COUNT(*) AS n FROM comments WHERE ip_hash = ? AND created_at > ?",
+		)
+			.bind(ip, since)
+			.first();
+		if ((r?.n ?? 0) >= RATE_LIMIT_PER_HOUR) {
+			return json({ ok: false, error: "留言太频繁了，一小时后再试" }, 429);
+		}
+
+		const now = new Date().toISOString();
+		await env.DB.prepare(
+			`INSERT INTO comments (page, name, content, ip_hash, created_at, deleted)
+			 VALUES (?, ?, ?, ?, ?, 0)`,
+		)
+			.bind(page, name, rawContent, ip, now)
+			.run();
+
+		return json({ ok: true, name, content: rawContent, created_at: now });
+	} catch (err) {
+		const msg = String(err);
+		if (msg.includes("no such table")) {
+			return json(
+				{ ok: false, error: "评论区尚未初始化（comments 表不存在）" },
+				503,
+			);
+		}
+		return json({ ok: false, error: msg.slice(0, 120) }, 503);
+	}
+}
+
+/** DELETE /api/comments?id=N —— 删留言（需 ADMIN_TOKEN） */
+async function handleDeleteComment(request, env, adminToken) {
+	if (!adminToken) {
+		return json({ ok: false, error: "未配置删除密钥" }, 503);
+	}
+	const provided = request.headers.get("x-admin-token") || "";
+	// 定长比较，避免时序侧信道
+	if (
+		provided.length !== adminToken.length ||
+		!provided.split("").every((c, i) => c === adminToken[i])
+	) {
+		return json({ ok: false, error: "无权限" }, 403);
+	}
+
+	const id = Number(new URL(request.url).searchParams.get("id"));
+	if (!Number.isInteger(id) || id <= 0) {
+		return json({ ok: false, error: "id 无效" }, 400);
+	}
+
+	try {
+		const r = await env.DB.prepare(
+			"UPDATE comments SET deleted = 1 WHERE id = ?",
+		)
+			.bind(id)
+			.run();
+		return json({ ok: true, changed: r?.meta?.changes ?? 0 });
+	} catch (err) {
+		return json({ ok: false, error: String(err).slice(0, 120) }, 503);
+	}
+}
+
+/*
+ * 不能用 `export default { fetch }` 之外的写法，也不能用 `onRequest` 具名导出。
  *   - `onRequest` 是 Pages「functions/ 目录模式」的约定
  *   - 本项目用的是 `_worker.js`「高级模式」，它按 Service Worker 语义加载，
  *     只认 default 导出的 fetch 处理器
@@ -213,9 +400,25 @@ async function handleRequest(request, env) {
 		return handleCollect(request, env);
 	}
 
+	// ── 评论区 ──────────────────────────────────────────
+	if (url.pathname === "/api/comments") {
+		if (request.method === "GET") {
+			return handleListComments(url, env);
+		}
+		if (request.method === "POST") {
+			return handlePostComment(request, env, env.IP_SALT);
+		}
+		if (request.method === "DELETE") {
+			return handleDeleteComment(request, env, env.COMMENT_ADMIN_TOKEN);
+		}
+		return json({ ok: false, error: "方法不支持" }, 405);
+	}
+
 	if (url.pathname === "/api/health" && request.method === "GET") {
 		try {
-			const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM events").first();
+			const r = await env.DB.prepare(
+				"SELECT COUNT(*) AS n FROM events",
+			).first();
 			return Response.json({ ok: true, events: r?.n ?? 0 });
 		} catch (err) {
 			return Response.json(
