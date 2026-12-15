@@ -56,18 +56,39 @@ THUMB_QUALITY = 80
 # 详情页只放少量预览。图集动辄上百张，全渲染既拖首屏、
 # 也让页面变成刷不完的图墙；挑 10 张足够说明「这批图是什么」。
 # 想看全部走评论区索取原档（资源页定位本来如此）。
-MAX_PREVIEWS = 10
+# 预览张数：用户口径「大于 3 张、小于 10 张」，即 4~9。
+# 取 8 张：9 宫格不满一格，8 张在任何列数下都能对齐成整行
+# （4 列 2 行、2 列 4 行），不会出现最后一行半空。
+MIN_PREVIEWS = 4
+MAX_PREVIEWS = 8
 
 
 def slug_ok(s: str) -> bool:
     return bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", s))
 
 
-def load_meta(zf: zipfile.ZipFile) -> dict[str, dict]:
-    """读出所有 meta/*.json，键 = 图片文件名（不含 .json）。"""
+def detect_prefix(names: list[str]) -> str:
+    """
+    采集器有两种打包方式：
+        media/x.jpg              （无外层目录）
+        <账号>/media/x.jpg       （多套一层账号目录）
+    返回 media/ 之前的前缀（含结尾斜杠，无前缀则空串）。
+    """
+    for n in names:
+        idx = n.find("media/")
+        if idx == 0:
+            return ""
+        if idx > 0:
+            return n[:idx]
+    return ""
+
+
+def load_meta(zf: zipfile.ZipFile, prefix: str = "") -> dict[str, dict]:
+    """读出所有 <prefix>meta/*.json，键 = 图片文件名（不含 .json）。"""
     out: dict[str, dict] = {}
+    marker = prefix + "meta/"
     for name in zf.namelist():
-        if name.startswith("meta/") and name.endswith(".json"):
+        if name.startswith(marker) and name.endswith(".json"):
             key = pathlib.PurePosixPath(name).name[: -len(".json")]
             try:
                 out[key] = json.loads(zf.read(name))
@@ -76,13 +97,13 @@ def load_meta(zf: zipfile.ZipFile) -> dict[str, dict]:
     return out
 
 
-def pick_images(zf: zipfile.ZipFile) -> list[str]:
+def pick_images(zf: zipfile.ZipFile, prefix: str = "") -> list[str]:
     exts = {".jpg", ".jpeg", ".png", ".webp"}
+    marker = prefix + "media/"
     return [
         n
         for n in zf.namelist()
-        if n.startswith("media/")
-        and pathlib.PurePosixPath(n).suffix.lower() in exts
+        if n.startswith(marker) and pathlib.PurePosixPath(n).suffix.lower() in exts
     ]
 
 
@@ -122,10 +143,13 @@ def main() -> int:
         return print(f"✗ 找不到 zip：{zp}") or 1
 
     zf = zipfile.ZipFile(zp)
-    images = pick_images(zf)
-    meta = load_meta(zf)
+    prefix = detect_prefix(zf.namelist())
+    if prefix:
+        print(f"检测到外层目录：{prefix}（自动剥离）")
+    images = pick_images(zf, prefix)
+    meta = load_meta(zf, prefix)
     if not images:
-        return print("✗ zip 里没有图片") or 1
+        return print("✗ zip 里没有图片（期望 media/ 或 <账号>/media/）") or 1
 
     # ── 读既有索引（增量合并用）─────────────────────────────
     out_dir = PUBLIC_ASSETS / args.id
@@ -193,6 +217,11 @@ def main() -> int:
     # 磁盘上只留展示用的那几张。已有 webp 不重复转换。
     previews = []
     total_bytes = 0
+    if len(all_images) < MIN_PREVIEWS:
+        print(
+            f"  ⚠ 图集只有 {len(all_images)} 张，低于建议下限 {MIN_PREVIEWS} 张；"
+            f"按实际数量全部展示"
+        )
     to_show = all_images[:MAX_PREVIEWS]
     # 本次 zip 里有的文件名 → 可现场转换；其余靠已有 webp
     zip_by_base = {base_of(n): n for n in images}

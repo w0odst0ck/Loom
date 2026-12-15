@@ -2,9 +2,127 @@
 	"_comment": "资源清单 —— 加数据集/图集只改这个文件。原档永远在本地，站点只放预览与元数据。previews 的图片放 public/assets/<id>/ 下。",
 	"assets": [
 		{
+			"id": "xiaost1111",
+			"title": "xiaost1111 图集",
+			"summary": "X @xiaost1111",
+			"kind": "gallery",
+			"status": "available",
+			"tags": [
+				"日常",
+				"X"
+			],
+			"scale": "44 张",
+			"size": "11.9 MB",
+			"created_at": "2026-11-24",
+			"updated_at": "2026-12-14",
+			"source": "X (Twitter) @xiaost1111",
+			"format": "JPEG / WebP",
+			"previews": [
+				{
+					"src": "/assets/xiaost1111/2132446254407786734_2.webp",
+					"alt": "吃冰淇淋么",
+					"caption": "2026-12-14 12:03:00"
+				},
+				{
+					"src": "/assets/xiaost1111/2132446254407786734_1.webp",
+					"alt": "吃冰淇淋么",
+					"caption": "2026-12-14 12:03:00"
+				},
+				{
+					"src": "/assets/xiaost1111/2132101686764482994_2.webp",
+					"alt": "已成年",
+					"caption": "2026-12-13 13:13:49"
+				},
+				{
+					"src": "/assets/xiaost1111/2132101686764482994_1.webp",
+					"alt": "已成年",
+					"caption": "2026-12-13 13:13:49"
+				},
+				{
+					"src": "/assets/xiaost1111/2131646856434258382_3.webp",
+					"alt": "已成年",
+					"caption": "2026-12-12 07:06:29"
+				},
+				{
+					"src": "/assets/xiaost1111/2131646856434258382_2.webp",
+					"alt": "已成年",
+					"caption": "2026-12-12 07:06:29"
+				},
+				{
+					"src": "/assets/xiaost1111/2131646856434258382_1.webp",
+					"alt": "已成年",
+					"caption": "2026-12-12 07:06:29"
+				},
+				{
+					"src": "/assets/xiaost1111/2131393026270351456_2.webp",
+					"alt": "xiaost1111 的图片",
+					"caption": "2026-12-11 14:17:51"
+				}
+			]
+		},
+		{
+			"id": "soogz1",
+			"title": "soogz1 图集",
+			"summary": "X @soogz1",
+			"kind": "gallery",
+			"status": "available",
+			"tags": [
+				"日常",
+				"X"
+			],
+			"scale": "22 张",
+			"size": "7.5 MB",
+			"created_at": "2026-09-08",
+			"updated_at": "2026-12-12",
+			"source": "X (Twitter) @soogz1",
+			"format": "JPEG / WebP",
+			"previews": [
+				{
+					"src": "/assets/soogz1/2131876513981014106_1.webp",
+					"alt": "it's freezing, who's keeping me warm?",
+					"caption": "2026-12-12 22:19:03"
+				},
+				{
+					"src": "/assets/soogz1/2131191790174916972_1.webp",
+					"alt": "caught u staring (again)",
+					"caption": "2026-12-11 00:58:13"
+				},
+				{
+					"src": "/assets/soogz1/2130456447771086888_2.webp",
+					"alt": "do u like my sword? :3",
+					"caption": "2026-12-09 00:16:13"
+				},
+				{
+					"src": "/assets/soogz1/2130456447771086888_1.webp",
+					"alt": "do u like my sword? :3",
+					"caption": "2026-12-09 00:16:13"
+				},
+				{
+					"src": "/assets/soogz1/2129675933334331674_1.webp",
+					"alt": "staring contest GOO!!",
+					"caption": "2026-12-06 20:34:44"
+				},
+				{
+					"src": "/assets/soogz1/2128920567231152608_2.webp",
+					"alt": "GUYS IM BACKK!!! 😃",
+					"caption": "2026-12-04 18:33:11"
+				},
+				{
+					"src": "/assets/soogz1/2128920567231152608_1.webp",
+					"alt": "GUYS IM BACKK!!! 😃",
+					"caption": "2026-12-04 18:33:11"
+				},
+				{
+					"src": "/assets/soogz1/2124936747343565126_1.webp",
+					"alt": "who want me 🖤",
+					"caption": "2026-11-23 18:42:54"
+				}
+			]
+		},
+		{
 			"id": "pumrlpum",
 			"title": "pumrlpum 图集",
-			"summary": "X 用户 @pumrlpum 的日常照片与 cosplay，48 张，2026 年 10 月至 12 月",
+			"summary": "X @pumrlpum",
 			"kind": "gallery",
 			"status": "available",
 			"tags": [
@@ -59,19 +177,304 @@
 					"src": "/assets/pumrlpum/2131811668120199214_1.webp",
 					"alt": "Probably none of you know about this, but a few months ago i saved a sick rabbit its a looong story :( treated him for 3",
 					"caption": "2026-12-12 18:01:23"
-				},
-				{
-					"src": "/assets/pumrlpum/2131491829912936466_1.webp",
-					"alt": "cosplay yes or no??",
-					"caption": "2026-12-11 20:50:28"
-				},
-				{
-					"src": "/assets/pumrlpum/2131463219751649745_2.webp",
-					"alt": "@MarioPuppet на первом фото та самая полка но не конечный результат есть еще вторая (⸝⸝⩌ ⤙ ⩌⸝⸝)",
-					"caption": "2026-12-11 18:56:46"
 				}
 			],
 			"description": "48 张照片，来自 X 账号 @pumrlpum，时间跨度 2026 年 10 月至 12 月，共 34 条帖子。内容以日常随手拍和 cosplay 为主。"
+		},
+		{
+			"id": "mibpilled",
+			"title": "mibpilled 图集",
+			"summary": "X @mibpilled",
+			"kind": "gallery",
+			"status": "available",
+			"tags": [
+				"日常",
+				"X"
+			],
+			"scale": "15 张",
+			"size": "2.8 MB",
+			"created_at": "2026-11-13",
+			"updated_at": "2026-12-13",
+			"source": "X (Twitter) @mibpilled",
+			"format": "JPEG / WebP",
+			"previews": [
+				{
+					"src": "/assets/mibpilled/2132010755361046839_2.webp",
+					"alt": "rempits... i need to take some new photos im sorry 😔\n\nmore polaroids up soon btw (christmas edition) :3",
+					"caption": "2026-12-13 07:12:29"
+				},
+				{
+					"src": "/assets/mibpilled/2132010755361046839_1.webp",
+					"alt": "rempits... i need to take some new photos im sorry 😔\n\nmore polaroids up soon btw (christmas edition) :3",
+					"caption": "2026-12-13 07:12:29"
+				},
+				{
+					"src": "/assets/mibpilled/2130232453017256301_1.webp",
+					"alt": "@guesshowmuchily yes ur supposed to do that",
+					"caption": "2026-12-08 09:26:09"
+				},
+				{
+					"src": "/assets/mibpilled/2128776156136759589_1.webp",
+					"alt": "#NewProfilePic",
+					"caption": "2026-12-04 08:59:21"
+				},
+				{
+					"src": "/assets/mibpilled/2127907906045788635_1.webp",
+					"alt": "@AlixMagetrob @MibMegafan @Tinybitsilly",
+					"caption": "2026-12-01 23:29:14"
+				},
+				{
+					"src": "/assets/mibpilled/2126943242994458825_3.webp",
+					"alt": "umm",
+					"caption": "2026-11-29 07:36:00"
+				},
+				{
+					"src": "/assets/mibpilled/2126943242994458825_2.webp",
+					"alt": "umm",
+					"caption": "2026-11-29 07:36:00"
+				},
+				{
+					"src": "/assets/mibpilled/2126943242994458825_1.webp",
+					"alt": "umm",
+					"caption": "2026-11-29 07:36:00"
+				}
+			]
+		},
+		{
+			"id": "dystorra",
+			"title": "dystorra 图集",
+			"summary": "X @dystorra",
+			"kind": "gallery",
+			"status": "available",
+			"tags": [
+				"日常",
+				"X"
+			],
+			"scale": "19 张",
+			"size": "13.9 MB",
+			"created_at": "2026-10-30",
+			"updated_at": "2026-12-10",
+			"source": "X (Twitter) @dystorra",
+			"format": "JPEG / WebP",
+			"previews": [
+				{
+					"src": "/assets/dystorra/2131167356663792086_2.webp",
+					"alt": "true identity reveal:",
+					"caption": "2026-12-10 23:21:07"
+				},
+				{
+					"src": "/assets/dystorra/2131167356663792086_1.webp",
+					"alt": "true identity reveal:",
+					"caption": "2026-12-10 23:21:07"
+				},
+				{
+					"src": "/assets/dystorra/2130083334969868675_1.webp",
+					"alt": "hey :3",
+					"caption": "2026-12-07 23:33:36"
+				},
+				{
+					"src": "/assets/dystorra/2129722370047037897_1.webp",
+					"alt": "vicki from GTA 6🖤",
+					"caption": "2026-12-06 23:39:16"
+				},
+				{
+					"src": "/assets/dystorra/2129023939515220311_2.webp",
+					"alt": "don’t make me pull out the vacuum",
+					"caption": "2026-12-05 01:23:57"
+				},
+				{
+					"src": "/assets/dystorra/2129023939515220311_1.webp",
+					"alt": "don’t make me pull out the vacuum",
+					"caption": "2026-12-05 01:23:57"
+				},
+				{
+					"src": "/assets/dystorra/2128660234608812411_2.webp",
+					"alt": "mt fuji entity:",
+					"caption": "2026-12-04 01:18:43"
+				},
+				{
+					"src": "/assets/dystorra/2128660234608812411_1.webp",
+					"alt": "mt fuji entity:",
+					"caption": "2026-12-04 01:18:43"
+				}
+			]
+		},
+		{
+			"id": "nami-oh-yeah",
+			"title": "Nami_oh_yeah 图集",
+			"summary": "X @Nami_oh_yeah",
+			"kind": "gallery",
+			"status": "available",
+			"tags": [
+				"日常",
+				"X"
+			],
+			"scale": "19 张",
+			"size": "3.5 MB",
+			"created_at": "2026-12-06",
+			"updated_at": "2026-12-15",
+			"source": "X (Twitter) @Nami_oh_yeah",
+			"format": "JPEG / WebP",
+			"previews": [
+				{
+					"src": "/assets/nami-oh-yeah/2132636812711514459_1.webp",
+					"alt": "5 mins before rage quitting.",
+					"caption": "2026-12-15 00:40:13"
+				},
+				{
+					"src": "/assets/nami-oh-yeah/2131906473706082689_1.webp",
+					"alt": "Nami_oh_yeah 的图片",
+					"caption": "2026-12-13 00:18:06"
+				},
+				{
+					"src": "/assets/nami-oh-yeah/2131867192329376125_1.webp",
+					"alt": "EVEN WITH VPN?!!!!!!",
+					"caption": "2026-12-12 21:42:01"
+				},
+				{
+					"src": "/assets/nami-oh-yeah/2131462345440334176_1.webp",
+					"alt": "@CarlaTaggarty",
+					"caption": "2026-12-11 18:53:18"
+				},
+				{
+					"src": "/assets/nami-oh-yeah/2131424471302996382_1.webp",
+					"alt": "me after getting called useless again in marvel rivals:",
+					"caption": "2026-12-11 16:22:48"
+				},
+				{
+					"src": "/assets/nami-oh-yeah/2131181053238755766_2.webp",
+					"alt": "wampis!...",
+					"caption": "2026-12-11 00:15:33"
+				},
+				{
+					"src": "/assets/nami-oh-yeah/2131181053238755766_1.webp",
+					"alt": "wampis!...",
+					"caption": "2026-12-11 00:15:33"
+				},
+				{
+					"src": "/assets/nami-oh-yeah/2131098525618319721_1.webp",
+					"alt": "@seanisaacparry",
+					"caption": "2026-12-10 18:47:37"
+				}
+			]
+		},
+		{
+			"id": "machi-0910",
+			"title": "Machi_0910 图集",
+			"summary": "X @Machi_0910",
+			"kind": "gallery",
+			"status": "available",
+			"tags": [
+				"cosplay",
+				"X"
+			],
+			"scale": "15 张",
+			"size": "35.1 MB",
+			"created_at": "2026-07-16",
+			"updated_at": "2026-11-26",
+			"source": "X (Twitter) @Machi_0910",
+			"format": "JPEG / WebP",
+			"previews": [
+				{
+					"src": "/assets/machi-0910/2125930128526160191_1.webp",
+					"alt": "今天的告解時間開始了...🤍\n你有什麼話想和我說嗎~?\n\n這個月的獎勵會是這套原創修女唷!!",
+					"caption": "2026-11-26 12:30:15"
+				},
+				{
+					"src": "/assets/machi-0910/2123018262049136887_1.webp",
+					"alt": "能為自己的原創用愛發電到什麼地步😇\n這次為了拍幾套自己畫的原創COS造型花快10萬塊台幣\n真的發瘋啦!!!\n後面還有超超超超超級讚的東西會慢慢和大家公佈!!",
+					"caption": "2026-11-18 11:39:32"
+				},
+				{
+					"src": "/assets/machi-0910/2117557552963596594_1.webp",
+					"alt": "大家晚安~這裡是Machi \n\n最近想跟大家說一下，在這陣子有許多未經得到授權的作品，被一些廠商擅自拿去做成\"海賊版\"模型，希望大家不要購買與小心注意\n\n這些是我之前設計的作品，近期卻被廠商未經同意，拿去製作成量產塗裝完成品販售。這些商品也",
+					"caption": "2026-11-03 10:00:37"
+				},
+				{
+					"src": "/assets/machi-0910/2115728376367636682_1.webp",
+					"alt": "今天不研究模擬宇宙了🩶\n來研究大黑塔能把什麼東西變大吧(?",
+					"caption": "2026-10-29 08:52:07"
+				},
+				{
+					"src": "/assets/machi-0910/2111022660612411716_1.webp",
+					"alt": "阿哈❤️",
+					"caption": "2026-10-16 09:13:17"
+				},
+				{
+					"src": "/assets/machi-0910/2090429398801580530_4.webp",
+					"alt": "明天就是FF47啦~ 終於可以和大家見面了(´▽`ʃ♡ƪ)\n預計三天出的角色會是這些~\n第一天流螢單馬尾泳裝，第二天原創白兔，第三天大銀狼((泳裝或正裝))!!\n\n這幾攤都會在攤位上和大家合照和簽名之外\n每天4點還有每次都有的掛軸猜拳大會！",
+					"caption": "2026-08-20 13:23:01"
+				},
+				{
+					"src": "/assets/machi-0910/2090429398801580530_3.webp",
+					"alt": "明天就是FF47啦~ 終於可以和大家見面了(´▽`ʃ♡ƪ)\n預計三天出的角色會是這些~\n第一天流螢單馬尾泳裝，第二天原創白兔，第三天大銀狼((泳裝或正裝))!!\n\n這幾攤都會在攤位上和大家合照和簽名之外\n每天4點還有每次都有的掛軸猜拳大會！",
+					"caption": "2026-08-20 13:23:01"
+				},
+				{
+					"src": "/assets/machi-0910/2090429398801580530_2.webp",
+					"alt": "明天就是FF47啦~ 終於可以和大家見面了(´▽`ʃ♡ƪ)\n預計三天出的角色會是這些~\n第一天流螢單馬尾泳裝，第二天原創白兔，第三天大銀狼((泳裝或正裝))!!\n\n這幾攤都會在攤位上和大家合照和簽名之外\n每天4點還有每次都有的掛軸猜拳大會！",
+					"caption": "2026-08-20 13:23:01"
+				}
+			]
+		},
+		{
+			"id": "bakachi-cos",
+			"title": "BakaChi_cos 图集",
+			"summary": "X @BakaChi_cos",
+			"kind": "gallery",
+			"status": "available",
+			"tags": [
+				"cosplay",
+				"X"
+			],
+			"scale": "19 张",
+			"size": "25.7 MB",
+			"created_at": "2026-11-24",
+			"updated_at": "2026-12-14",
+			"source": "X (Twitter) @BakaChi_cos",
+			"format": "JPEG / WebP",
+			"previews": [
+				{
+					"src": "/assets/bakachi-cos/2132590492844167575_1.webp",
+					"alt": "Somehow this looked like a good idea in my head… and honestly I still kinda like it 🤭",
+					"caption": "2026-12-14 21:36:09"
+				},
+				{
+					"src": "/assets/bakachi-cos/2132220242650714463_1.webp",
+					"alt": "Needed a little reset… I think I found the perfect place 💙",
+					"caption": "2026-12-13 21:04:55"
+				},
+				{
+					"src": "/assets/bakachi-cos/2131491082848567790_1.webp",
+					"alt": "Asuka wishes you a great weekend baka Shinji :p",
+					"caption": "2026-12-11 20:47:29"
+				},
+				{
+					"src": "/assets/bakachi-cos/2131138347925979517_1.webp",
+					"alt": "I look like the most attractive gift under the Christmas tree 🤭✨",
+					"caption": "2026-12-10 21:25:51"
+				},
+				{
+					"src": "/assets/bakachi-cos/2130763495398596965_2.webp",
+					"alt": "I was behaving… until I noticed you watching 👀✨",
+					"caption": "2026-12-09 20:36:19"
+				},
+				{
+					"src": "/assets/bakachi-cos/2130763495398596965_1.webp",
+					"alt": "I was behaving… until I noticed you watching 👀✨",
+					"caption": "2026-12-09 20:36:19"
+				},
+				{
+					"src": "/assets/bakachi-cos/2130408173571915793_1.webp",
+					"alt": "I think I’m ready for Christmas… How about you?",
+					"caption": "2026-12-08 21:04:24"
+				},
+				{
+					"src": "/assets/bakachi-cos/2130056003907404250_2.webp",
+					"alt": "Don't just stare darling… make some noise for me! 🎸 #EmberMcLain",
+					"caption": "2026-12-07 21:45:00"
+				}
+			]
 		}
 	]
 }
