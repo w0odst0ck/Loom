@@ -23,7 +23,7 @@ if (!existsSync(src)) {
 	process.exit(1);
 }
 if (!existsSync(destDir)) {
-	console.error(`[copy-worker] dist 不存在，先跑 astro build`);
+	console.error("[copy-worker] dist 不存在，先跑 astro build");
 	process.exit(1);
 }
 

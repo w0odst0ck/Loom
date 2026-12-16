@@ -99,6 +99,44 @@ def slug_ok(s: str) -> bool:
     return bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", s))
 
 
+class Source:
+    """
+    统一的图集来源 —— 目录或 zip 都按同一套接口取图。
+
+    为什么需要：采集器有两种产出形态
+      - zip：media/x.jpg 或 <账号>/media/x.jpg
+      - 解包目录：<账号>/media/、<账号>/meta/
+    两者数据完全一样，只是外层包装不同。早期脚本只认 zip，
+    目录形式会报「没有图片」。
+    """
+
+    def __init__(self, path: pathlib.Path):
+        self.path = path
+        self.is_zip = path.is_file() and path.suffix.lower() == ".zip"
+        self._zf = zipfile.ZipFile(path) if self.is_zip else None
+
+    # ── 统一取「条目名」用于探测前缀 ──────────────────
+    def names(self) -> list[str]:
+        if self.is_zip:
+            return self._zf.namelist()
+        # 目录模式：返回相对于 path 的 POSIX 路径
+        return [
+            p.relative_to(self.path).as_posix()
+            for p in self.path.rglob("*")
+            if p.is_file()
+        ]
+
+    def read(self, name: str) -> bytes:
+        if self.is_zip:
+            return self._zf.read(name)
+        return (self.path / name).read_bytes()
+
+    def size(self, name: str) -> int:
+        if self.is_zip:
+            return self._zf.getinfo(name).file_size
+        return (self.path / name).stat().st_size
+
+
 def detect_prefix(names: list[str]) -> str:
     """
     采集器有两种打包方式：
@@ -115,26 +153,26 @@ def detect_prefix(names: list[str]) -> str:
     return ""
 
 
-def load_meta(zf: zipfile.ZipFile, prefix: str = "") -> dict[str, dict]:
+def load_meta(src: "Source", prefix: str = "") -> dict[str, dict]:
     """读出所有 <prefix>meta/*.json，键 = 图片文件名（不含 .json）。"""
     out: dict[str, dict] = {}
     marker = prefix + "meta/"
-    for name in zf.namelist():
+    for name in src.names():
         if name.startswith(marker) and name.endswith(".json"):
             key = pathlib.PurePosixPath(name).name[: -len(".json")]
             try:
-                out[key] = json.loads(zf.read(name))
+                out[key] = json.loads(src.read(name))
             except json.JSONDecodeError as e:
                 print(f"  ⚠ 跳过坏 meta {name}: {e}")
     return out
 
 
-def pick_images(zf: zipfile.ZipFile, prefix: str = "") -> list[str]:
+def pick_images(src: "Source", prefix: str = "") -> list[str]:
     exts = {".jpg", ".jpeg", ".png", ".webp"}
     marker = prefix + "media/"
     return [
         n
-        for n in zf.namelist()
+        for n in src.names()
         if n.startswith(marker) and pathlib.PurePosixPath(n).suffix.lower() in exts
     ]
 
@@ -151,7 +189,7 @@ def make_thumb(raw: bytes, dest: pathlib.Path) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("zip_path")
+    ap.add_argument("zip_path", help="图集 zip 或解包后的目录")
     ap.add_argument("--id", required=True, help="资源 id，小写连字符，决定目录名")
     ap.add_argument("--title", default="", help="新图集必填；增量可省略（沿用旧值）")
     ap.add_argument("--summary", default="", help="新图集必填；增量可省略（沿用旧值）")
@@ -172,16 +210,16 @@ def main() -> int:
 
     zp = pathlib.Path(args.zip_path).expanduser()
     if not zp.exists():
-        return print(f"✗ 找不到 zip：{zp}") or 1
+        return print(f"✗ 找不到路径：{zp}") or 1
 
-    zf = zipfile.ZipFile(zp)
-    prefix = detect_prefix(zf.namelist())
+    src = Source(zp)
+    prefix = detect_prefix(src.names())
     if prefix:
         print(f"检测到外层目录：{prefix}（自动剥离）")
-    images = pick_images(zf, prefix)
-    meta = load_meta(zf, prefix)
+    images = pick_images(src, prefix)
+    meta = load_meta(src, prefix)
     if not images:
-        return print("✗ zip 里没有图片（期望 media/ 或 <账号>/media/）") or 1
+        return print("✗ 没有图片（期望 media/ 或 <账号>/media/）") or 1
 
     # ── 读既有索引（增量合并用）─────────────────────────────
     out_dir = PUBLIC_ASSETS / args.id
@@ -212,7 +250,7 @@ def main() -> int:
         return pathlib.PurePosixPath(path).name
 
     print(f"图集 id: {args.id}")
-    print(f"本次 zip: {len(images)} 张（有 meta 的 {sum(1 for i in images if base_of(i) in meta)} 张）")
+    print(f"本次来源: {len(images)} 张（有 meta 的 {sum(1 for i in images if base_of(i) in meta)} 张）")
     print(f"输出到: {out_dir}")
 
     # ── 合并：本次 zip 覆盖同名的旧条目，其余旧图保留 ──────
@@ -227,7 +265,7 @@ def main() -> int:
             "date": m.get("date") or "",
             "author": (m.get("author") or {}).get("name") or "",
             "content": (m.get("content") or "").strip(),
-            "bytes": zf.getinfo(name).file_size,
+            "bytes": src.size(name),
             "src": f"/assets/{args.id}/{stem}.webp",
             # 同一推文的多张图共用一组指标，用于去重时挑代表图
             "tweet_id": str(m.get("tweet_id") or m.get("conversation_id") or bn),
@@ -283,7 +321,7 @@ def main() -> int:
         dest = out_dir / f"{stem}.webp"
         bn = entry["file"]
         if bn in zip_by_base:
-            size = make_thumb(zf.read(zip_by_base[bn]), dest)
+            size = make_thumb(src.read(zip_by_base[bn]), dest)
             converted += 1
         elif dest.exists():
             size = dest.stat().st_size
