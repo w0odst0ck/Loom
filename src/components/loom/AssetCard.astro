@@ -40,7 +40,7 @@ const thumbs = (asset.previews ?? []).slice(0, 4);
 		<div class="loom-asset-meta">
 			<span>{KIND_LABEL[asset.kind]}</span>
 			<span>{asset.scale}</span>
-			{asset.format && <span>{asset.format}</span>}
+			{asset.stats && asset.stats.posts > 0 && <span>{asset.stats.posts} 条帖子</span>}
 		</div>
 
 		{asset.tags.length > 0 && (

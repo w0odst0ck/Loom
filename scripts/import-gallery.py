@@ -193,7 +193,6 @@ def main() -> int:
     ap.add_argument("--id", required=True, help="资源 id，小写连字符，决定目录名")
     ap.add_argument("--title", default="", help="新图集必填；增量可省略（沿用旧值）")
     ap.add_argument("--summary", default="", help="新图集必填；增量可省略（沿用旧值）")
-    ap.add_argument("--description", default="")
     ap.add_argument("--tags", default="")
     ap.add_argument(
         "--status",
@@ -406,13 +405,8 @@ def main() -> int:
         "created_at": created or (prev.get("created_at", "") if prev else ""),
         "updated_at": updated,
         "source": source,
-        "format": "JPEG / WebP",
         "previews": previews,
     }
-    if args.description:
-        record["description"] = args.description
-    elif prev and prev.get("description"):
-        record["description"] = prev["description"]
 
     assets = [a for a in assets if a.get("id") != args.id]
     assets.insert(0, record)

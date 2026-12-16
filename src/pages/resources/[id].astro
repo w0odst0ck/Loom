@@ -52,22 +52,27 @@ const KIND_TONE: Record<string, string> = {
 					<dt>规模</dt>
 					<dd>{asset.scale}</dd>
 				</div>
-				{asset.format && (
+				{asset.stats && asset.stats.posts > 0 && (
 					<div>
-						<dt>格式</dt>
-						<dd>{asset.format}</dd>
+						<dt>帖子</dt>
+						<dd>{asset.stats.posts} 条</dd>
+					</div>
+				)}
+				{asset.stats?.from && (
+					<div>
+						<dt>时间跨度</dt>
+						<dd>
+							{asset.stats.from}
+							{asset.stats.to && asset.stats.to !== asset.stats.from ? ` → ${asset.stats.to}` : ""}
+						</dd>
 					</div>
 				)}
 				{asset.size && (
 					<div>
-						<dt>文件体积</dt>
+						<dt>原图体积</dt>
 						<dd>{asset.size}</dd>
 					</div>
 				)}
-				<div>
-					<dt>创建</dt>
-					<dd>{asset.created_at}</dd>
-				</div>
 				{asset.updated_at && (
 					<div>
 						<dt>更新</dt>
@@ -88,15 +93,6 @@ const KIND_TONE: Record<string, string> = {
 				</div>
 			)}
 		</header>
-
-		{asset.description && (
-			<section class="loom-section">
-				<h2 class="loom-section-title">说明</h2>
-				<div class="loom-text">
-					{asset.description.split("\n\n").map((para: string) => <p>{para}</p>)}
-				</div>
-			</section>
-		)}
 
 		{previews.length > 0 && (
 			<section class="loom-section">

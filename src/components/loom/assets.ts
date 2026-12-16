@@ -10,6 +10,8 @@
  *
  * 边界校验：构建期 fail-fast，坏数据不让上线（避免渲染空卡片）。
  */
+import fs from "node:fs";
+import path from "node:path";
 import assetsData from "../../../assets/manifest.json";
 
 /** 资源形态 —— 决定详情页用什么展示器 */
@@ -17,6 +19,24 @@ export type AssetKind = "gallery" | "dataset" | "document";
 
 /** 资源状态 */
 export type AssetStatus = "available" | "collecting" | "planned";
+
+/**
+ * 图集实测统计 —— 构建期从 public/assets/<id>/index.json 现算。
+ *
+ * 这些数字**不进 manifest**，因为 manifest 是手写/脚本快照，一旦落盘就会
+ * 和实际索引脱节（此前 pumrlpum 的文案写着 48 张、实际已 51 张）。
+ * 索引本身是导入脚本的产物，永远是权威，所以只在构建时读它。
+ */
+export interface AssetStats {
+	/** 图片总数 */
+	total: number;
+	/** 去重后的帖子数（同一条推文的多图共用一个 tweet_id） */
+	posts: number;
+	/** 最早图日期 YYYY-MM-DD */
+	from?: string;
+	/** 最新图日期 YYYY-MM-DD */
+	to?: string;
+}
 
 export interface AssetPreview {
 	/** 缩略图相对路径（放在 public/assets/<id>/ 下） */
@@ -32,8 +52,6 @@ export interface Asset {
 	title: string;
 	/** 一句话说明这是什么 */
 	summary: string;
-	/** 详细说明（详情页展示） */
-	description?: string;
 	kind: AssetKind;
 	status: AssetStatus;
 	/** 标签，用于筛选与看板分组统计 */
@@ -42,22 +60,64 @@ export interface Asset {
 	scale: string;
 	/** 原始体积，如 "2.4 GB" */
 	size?: string;
-	/** 采集/整理时间 YYYY-MM-DD */
+	/** 采集/整理时间 YYYY-MM-DD（看板时间线用，详情页不展示） */
 	created_at: string;
-	/** 最后更新 YYYY-MM-DD */
+	/** 最后更新 YYYY-MM-DD（有图日期时以索引为准） */
 	updated_at?: string;
 	/** 数据来源说明（合规透明） */
 	source?: string;
-	/** 格式，如 "JSONL" / "PNG" */
-	format?: string;
 	/** 预览样本（图集用，建议 6-12 张） */
 	previews?: AssetPreview[];
 	/** 字段/内容说明（数据集用） */
 	schema?: Array<{ field: string; desc: string }>;
+	/** 索引实测统计（有 index.json 才有） */
+	stats?: AssetStats;
 }
 
 const VALID_KIND: AssetKind[] = ["gallery", "dataset", "document"];
 const VALID_STATUS: AssetStatus[] = ["available", "collecting", "planned"];
+
+/** public/assets/<id>/index.json 的实际路径 */
+const ASSETS_ROOT = path.resolve(process.cwd(), "public", "assets");
+
+/**
+ * 读图集索引现算统计；非图集或索引缺失返回 undefined。
+ *
+ * 构建期调用（assets.ts 只被 .astro 页面的 frontmatter 导入，不进客户端包），
+ * 所以能用 node:fs。索引读不到就静默失败 —— 缺统计只是少两行字符串，
+ * 不值得让整站构建挂掉，孤儿目录另有脚本告警。
+ */
+function readStats(id: string): AssetStats | undefined {
+	if (!/^[a-z0-9-]+$/.test(id)) return undefined;
+	const file = path.join(ASSETS_ROOT, id, "index.json");
+	if (!fs.existsSync(file)) return undefined;
+
+	let images: Array<Record<string, unknown>>;
+	try {
+		const raw = JSON.parse(fs.readFileSync(file, "utf-8"));
+		images = Array.isArray(raw?.images) ? raw.images : [];
+	} catch {
+		return undefined;
+	}
+	if (images.length === 0) return undefined;
+
+	const dates = images
+		.map((e) => String(e.date ?? "").slice(0, 10))
+		.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+		.sort();
+
+	// 同一推文的多图共用一个 tweet_id，按它去重才是「帖子数」
+	const posts = new Set(
+		images.map((e) => String(e.tweet_id ?? e.stem ?? "")).filter(Boolean),
+	).size;
+
+	return {
+		total: images.length,
+		posts: posts || images.length,
+		from: dates[0],
+		to: dates.at(-1),
+	};
+}
 
 const KIND_LABEL: Record<AssetKind, string> = {
 	gallery: "图集",
@@ -79,15 +139,7 @@ function validate(raw: unknown, idx: number): Asset {
 	}
 	const a = raw as Record<string, unknown>;
 
-	for (const key of [
-		"id",
-		"title",
-		"summary",
-		"kind",
-		"status",
-		"scale",
-		"created_at",
-	]) {
+	for (const key of ["id", "title", "summary", "kind", "status", "scale"]) {
 		if (typeof a[key] !== "string" || !(a[key] as string).trim()) {
 			throw new Error(`[assets] manifest[${idx}]: 缺少或为空字段 "${key}"`);
 		}
@@ -108,11 +160,6 @@ function validate(raw: unknown, idx: number): Asset {
 	}
 
 	const dateRe = /^\d{4}-\d{2}-\d{2}$/;
-	if (!dateRe.test(a.created_at as string)) {
-		throw new Error(
-			`[assets] "${a.id}": created_at="${a.created_at}" 不是 YYYY-MM-DD`,
-		);
-	}
 	if (a.updated_at && !dateRe.test(a.updated_at as string)) {
 		throw new Error(
 			`[assets] "${a.id}": updated_at="${a.updated_at}" 不是 YYYY-MM-DD`,
@@ -141,7 +188,6 @@ function validate(raw: unknown, idx: number): Asset {
 		id: a.id as string,
 		title: a.title as string,
 		summary: a.summary as string,
-		description: a.description as string | undefined,
 		kind: a.kind as AssetKind,
 		status: a.status as AssetStatus,
 		tags: a.tags as string[],
@@ -150,9 +196,9 @@ function validate(raw: unknown, idx: number): Asset {
 		created_at: a.created_at as string,
 		updated_at: a.updated_at as string | undefined,
 		source: a.source as string | undefined,
-		format: a.format as string | undefined,
 		previews,
 		schema: a.schema as Asset["schema"],
+		stats: readStats(a.id as string),
 	};
 }
 
