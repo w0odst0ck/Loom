@@ -34,20 +34,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # 从 study-vault 拉知识库原文。
-      # 为什么不放在 Loom 仓库里：笔记是独立项目，有自己的历史与提交节奏；
-      # 复制一份进来会双写、漂移。
-      # 为什么不用 submodule：submodule 会绑定具体 commit，作者每次改笔记
-      # 还得回 Loom 更新指针，等于多一步手工操作。
+      # 知识库同步已移除（2026-12-18）。
+      # 原因：study-vault 已转私有，无 token 的 clone 会以
+      #   fatal: could not read Username for 'https://github.com'
+      # 退出 128，把整个部署拖挂。
       #
-      # 仓库已公开（2026-12-12），所以 clone 不需要 token。
-      # 之前写的 `if: secrets.X != ''` 在 GitHub Actions 是非法用法：
-      # secrets 上下文不能出现在 steps.if / jobs.if 里，会直接报语法错误。
-      - name: Sync library from study-vault
-        run: |
-          git clone --depth 1 https://github.com/w0odst0ck/study-vault.git /tmp/study-vault
-          LIBRARY_SRC=/tmp/study-vault/knowledge ./scripts/sync-library.sh
-
+      # 为什么不补一个 token 继续同步：知识库已下线
+      # （src/config.ts 的 libraryEnabled = false），页面不生成、
+      # sitemap 也排除了，同步过来的内容一个字都不会出现在站上。
+      # 为一条不产出任何可见内容的链路配 PAT，是纯负担。
+      #
+      # 47 篇 md 仍在 src/content/library/ 内（消费者看不到，因为页面没生成）。
+      # 等知识库重写完成、libraryEnabled 改回 true 时二选一：
+      #   1. 笔记直接提交进本仓库（少一条跨仓依赖）
+      #   2. 恢复本步骤 + 在 Loom 配 STUDY_VAULT_PAT secret
       - name: Build
         run: pnpm build
 
